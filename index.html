@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merklisten</title>
+<meta name="theme-color" content="#F3F6F5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url(dm-sans.woff2) format('woff2')}
+/* Plan: ruhige, helle Oberfläche, eine Schrift, ein Akzent in Petrol. Karten auf kühlem Grauton. */
+:root{
+  --bg:#F3F6F5; --surface:#FFFFFF; --ink:#1C2826; --muted:#667874; --line:#DDE5E2; --line-strong:#B9C7C3;
+  --accent:#2D6B62; --accent-ink:#FFFFFF; --accent-soft:#E2EEEB; --danger:#B03E2E; --done:#9AA8A4;
+  --shadow:0 1px 2px rgba(20,40,36,.06),0 4px 14px rgba(20,40,36,.05);
+  --font:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#141A19; --surface:#1D2523; --ink:#E6EEEC; --muted:#93A5A1; --line:#2B3633; --line-strong:#43524E;
+    --accent:#5FB3A5; --accent-ink:#0E1514; --accent-soft:#233430; --danger:#E5826F; --done:#6C7B77;
+    --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141A19; --surface:#1D2523; --ink:#E6EEEC; --muted:#93A5A1; --line:#2B3633; --line-strong:#43524E;
+  --accent:#5FB3A5; --accent-ink:#0E1514; --accent-soft:#233430; --danger:#E5826F; --done:#6C7B77;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{font:400 16px/1.45 var(--font);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:600px;margin:0 auto;padding:0 16px 120px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 12px;display:flex;align-items:center;gap:6px}
+h1{font-size:26px;line-height:1.2;margin:0;font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+.iconbtn{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.iconbtn:active{background:var(--accent-soft)}
+.iconbtn svg,.pill svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pill svg{width:18px;height:18px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:15px}
+.pill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pill.danger{color:var(--danger)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.card{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:10px}
+.card .main{flex:1;min-width:0;text-align:left;padding:14px 4px 14px 18px;min-height:66px}
+.name{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--muted);margin-top:2px}
+.card .menu{margin-right:6px}
+.addlist{width:100%;border:1.5px dashed var(--line-strong);border-radius:14px;min-height:58px;color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.addlist svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hint{background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:15px}
+.hint p{margin:0 0 10px}
+.foot{margin-top:22px;font-size:13px;color:var(--muted);text-align:center}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin:0 0 20px;list-style:none;padding:0}
+.row{display:flex;align-items:center;border-top:1px solid var(--line);min-height:56px;background:var(--surface)}
+.row:first-child{border-top:0}
+.rowbtn{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left;min-height:56px}
+.chk{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;color:transparent;transition:background .15s,border-color .15s}
+.chk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.done .chk{background:var(--done);border-color:var(--done);color:#fff}
+.txt{overflow-wrap:anywhere}
+.done .txt{color:var(--done)}
+.label{font-size:13px;font-weight:500;color:var(--muted);margin:2px 4px 8px}
+.empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:15px}
+.handle{flex:none;width:44px;height:48px;display:grid;place-items:center;color:var(--line-strong);touch-action:none;cursor:grab}
+.handle svg{width:20px;height:20px;fill:currentColor}
+.edit{flex:1;min-width:0;border:0;background:transparent;padding:12px 4px;min-height:48px;font-size:16px}
+.del{color:var(--danger)}
+.row.dragging{background:var(--accent-soft);box-shadow:var(--shadow);position:relative;z-index:2}
+.addrow{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.addrow input{flex:1;min-width:0;height:44px;border:1px solid var(--line-strong);border-radius:10px;padding:0 12px;background:var(--bg)}
+.overlay{position:fixed;inset:0;background:rgba(10,20,18,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:600px;background:var(--surface);border-radius:18px 18px 0 0;padding:20px 18px 24px;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
+.sheet h2{margin:0 0 12px;font-size:19px;font-weight:700}
+.sheet p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.sheet input[type=text]{width:100%;height:48px;border:1px solid var(--line-strong);border-radius:10px;padding:0 14px;background:var(--bg);margin-bottom:14px}
+.sheetbtns{display:flex;flex-direction:column;gap:8px}
+.sbtn{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:500;text-align:left}
+.sbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sbtn.danger{color:var(--danger)}
+.sbtn.plain{border-color:transparent;color:var(--muted);justify-content:center}
+#toasts{position:fixed;left:0;right:0;bottom:16px;z-index:30;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:560px}
+.toast button{color:var(--accent-soft);font-weight:700;height:40px;padding:0 12px}
+:root:not([data-theme="dark"]) .toast button{color:#BFE5DD}
+</style>
+<div id="app"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+
+<script src="xlsx.full.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- Hilfsfunktionen ---------- */
+function h(tag, props){
+  var n=document.createElement(tag), p=props||{};
+  Object.keys(p).forEach(function(k){
+    var v=p[k]; if(v==null||v===false) return;
+    if(k==='class') n.className=v;
+    else if(k==='text') n.textContent=v;
+    else if(k.indexOf('on')===0) n.addEventListener(k.slice(2),v);
+    else n.setAttribute(k,v===true?'':v);
+  });
+  for(var i=2;i<arguments.length;i++){
+    [].concat(arguments[i]).forEach(function(c){ if(c==null||c===false) return; n.append(c.nodeType?c:document.createTextNode(c)); });
+  }
+  return n;
+}
+var ICONS={
+  back:'<path d="M15 6l-6 6 6 6"/>',
+  more:'<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',
+  reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',
+  save:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/>',
+  load:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19h14"/>',
+  copy:'<rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>',
+  done:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+function ic(name){
+  var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('aria-hidden','true');
+  s.innerHTML=ICONS[name]; return s;
+}
+var GRIP='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg>';
+function uid(p){ return p+Math.random().toString(36).slice(2,9); }
+function fmtDate(ts){ return new Date(ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+function isoDate(){ var d=new Date(), m=String(d.getMonth()+1).padStart(2,'0'), t=String(d.getDate()).padStart(2,'0'); return d.getFullYear()+'-'+m+'-'+t; }
+
+/* ---------- Zustand ---------- */
+var LS_KEY='merklisten-v1';
+function mk(name, items){
+  return {id:uid('l'), name:name, items:items.map(function(t){ return {id:uid('i'), text:t, done:false, doneAt:0}; })};
+}
+function defaultState(){
+  return {v:1, updated:0, lastExport:0, hint:true, lists:[
+    mk('Camping',['Zelt','Schlafsack','Isomatte','Gaskocher','Gaskartusche','Stirnlampe','Campingstuhl']),
+    mk('Wochenende nach Hause',['Laptop und Ladekabel','Schlüssel','Wäsche mitnehmen','Fenster schließen','Müll rausbringen']),
+    mk('Konferenz',['Namensschild','Ladegerät','Vortrag auf Stick','Adapter','Visitenkarten','Powerbank'])
+  ]};
+}
+function cleanId(v,p){ var s=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''); return s||uid(p); }
+function sanitize(s){
+  if(!s||!Array.isArray(s.lists)) return null;
+  return {v:1, updated:+s.updated||0, lastExport:+s.lastExport||0, hint:!!s.hint,
+    lists:s.lists.map(function(l){
+      return {id:cleanId(l.id,'l'), name:String(l.name||'Liste').slice(0,80),
+        items:(Array.isArray(l.items)?l.items:[]).map(function(i){
+          return {id:cleanId(i.id,'i'), text:String(i.text||'').slice(0,300), done:!!i.done, doneAt:+i.doneAt||0};
+        })};
+    })};
+}
+function loadLocal(){ try{ var s=localStorage.getItem(LS_KEY); return s?sanitize(JSON.parse(s)):null; }catch(e){ return null; } }
+function saveLocal(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
+
+var state = loadLocal() || defaultState();
+var view = {type:'overview'};
+var editMode = false;
+var navigated = false;
+var storeMode = 'local';
+var dbRef = null, writeTimer = 0, writing = false, dirty = false, warned = false;
+
+function commit(){
+  state.updated = Date.now();
+  saveLocal();
+  scheduleWrite();
+}
+function scheduleWrite(){
+  if(!dbRef) return;
+  clearTimeout(writeTimer);
+  writeTimer = setTimeout(flush, 400);
+}
+async function flush(){
+  if(!dbRef) return;
+  dirty = true;
+  if(writing) return;
+  writing = true;
+  try{
+    while(dirty){
+      dirty = false;
+      await dbRef.set({state: JSON.parse(JSON.stringify(state))});
+    }
+  }catch(e){
+    if(!warned){ warned = true; toast('Speichern im Konto klappt gerade nicht. Die Listen bleiben in diesem Browser erhalten.'); }
+  }finally{ writing = false; }
+}
+function withUndo(label, fn){
+  var snap = JSON.stringify(state);
+  fn(); commit(); render();
+  toast(label, {label:'Rückgängig', fn:function(){ state = sanitize(JSON.parse(snap)); commit(); render(); }});
+}
+function findList(id){ return state.lists.filter(function(l){ return l.id===id; })[0]; }
+
+/* ---------- Meldungen und Dialoge ---------- */
+var toastTimer = 0;
+function toast(msg, action){
+  var box = document.getElementById('toasts'); box.textContent='';
+  var t = h('div',{class:'toast'}, h('span',{text:msg}));
+  if(action) t.append(h('button',{text:action.label, onclick:function(){ box.textContent=''; action.fn(); }}));
+  box.append(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ box.textContent=''; }, action?7000:5000);
+}
+function sheet(title, body, buttons){
+  var ov = h('div',{class:'overlay', onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ ov.remove(); }
+  var bar = h('div',{class:'sheetbtns'});
+  buttons.forEach(function(b){
+    bar.append(h('button',{class:'sbtn '+(b.kind||''), onclick:function(){ if(b.keep!==true) close(); if(b.fn) b.fn(); }}, b.icon?ic(b.icon):null, b.label));
+  });
+  ov.append(h('div',{class:'sheet', role:'dialog', 'aria-modal':'true', 'aria-label':title}, h('h2',{text:title}), body, bar));
+  document.body.append(ov);
+  return {close:close, el:ov};
+}
+function askText(title, value, okLabel, onOk){
+  var inp = h('input',{type:'text', id:'askinp', value:value||'', maxlength:'80', autocomplete:'off'});
+  var s = sheet(title, inp, [
+    {label:okLabel, kind:'primary', keep:true, fn:go},
+    {label:'Abbrechen', kind:'plain'}
+  ]);
+  function go(){ var v=inp.value.trim(); if(!v){ inp.focus(); return; } s.close(); onOk(v); }
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
+  setTimeout(function(){ inp.focus(); inp.select(); },30);
+}
+
+/* ---------- Navigation ---------- */
+function route(){
+  var hash = location.hash.slice(1);
+  if(hash.indexOf('liste-')===0 && findList(hash.slice(6))) view = {type:'list', id:hash.slice(6)};
+  else view = {type:'overview'};
+  render();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',function(){ editMode=false; route(); });
+function openList(id){ navigated=true; location.hash='liste-'+id; }
+function goBack(){ editMode=false; if(navigated && history.length>1){ history.back(); } else { location.hash=''; } }
+
+/* ---------- Ansicht: Übersicht ---------- */
+function renderOverview(root){
+  root.append(h('div',{class:'top'},
+    h('h1',{text:'Meine Listen'}),
+    h('button',{class:'iconbtn', 'aria-label':'Sichern und wiederherstellen', onclick:openBackup}, ic('save'))
+  ));
+  if(state.hint){
+    root.append(h('div',{class:'hint'},
+      h('p',{text:'Diese drei Listen sind Beispiele. Du kannst sie umbenennen, ändern oder löschen.'}),
+      h('button',{class:'pill', text:'Verstanden', onclick:function(){ state.hint=false; commit(); render(); }})
+    ));
+  }
+  state.lists.forEach(function(l){
+    var open = l.items.filter(function(i){ return !i.done; }).length;
+    var meta = l.items.length===0 ? 'Noch leer' : (open===0 ? 'Alles erledigt' : open+' von '+l.items.length+' offen');
+    root.append(h('div',{class:'card'},
+      h('button',{class:'main', onclick:function(){ openList(l.id); }},
+        h('div',{class:'name',text:l.name}), h('div',{class:'meta',text:meta})),
+      h('button',{class:'iconbtn menu', 'aria-label':'Optionen für '+l.name, onclick:function(){ listMenu(l); }}, ic('more'))
+    ));
+  });
+  root.append(h('button',{class:'addlist', onclick:newList}, ic('plus'), 'Neue Liste'));
+  root.append(h('div',{class:'foot', text: state.lastExport ? 'Letzte Sicherung: '+fmtDate(state.lastExport) : 'Noch nicht als Excel gesichert'}));
+}
+function newList(){
+  askText('Neue Liste','', 'Anlegen', function(name){
+    var l = mk(name,[]); state.lists.push(l); commit(); navigated=true; location.hash='liste-'+l.id; editMode=true; render();
+  });
+}
+function listMenu(l){
+  sheet(l.name, h('div'), [
+    {label:'Umbenennen', icon:'edit', fn:function(){ renameList(l); }},
+    {label:'Duplizieren', icon:'copy', fn:function(){
+      var c = {id:uid('l'), name:l.name+' Kopie', items:l.items.map(function(i){ return {id:uid('i'), text:i.text, done:false, doneAt:0}; })};
+      state.lists.splice(state.lists.indexOf(l)+1,0,c); commit(); render(); toast('Liste dupliziert');
+    }},
+    {label:'Löschen', icon:'trash', kind:'danger', fn:function(){
+      withUndo('Liste „'+l.name+'“ gelöscht', function(){ state.lists = state.lists.filter(function(x){ return x!==l; }); });
+    }},
+    {label:'Schließen', kind:'plain'}
+  ]);
+}
+function renameList(l){
+  askText('Liste umbenennen', l.name, 'Speichern', function(name){ l.name=name; commit(); render(); });
+}
+
+/* ---------- Ansicht: Liste ---------- */
+function renderList(root){
+  var l = findList(view.id);
+  root.append(h('div',{class:'top'},
+    h('button',{class:'iconbtn', 'aria-label':'Zurück zu allen Listen', onclick:goBack}, ic('back')),
+    h('h1',{text:l.name})
+  ));
+  var anyDone = l.items.some(function(i){ return i.done; });
+  var actions = h('div',{class:'actions'});
+  if(editMode){
+    actions.append(h('button',{class:'pill', onclick:function(){ renameList(l); }}, ic('edit'), 'Umbenennen'));
+    actions.append(h('button',{class:'pill on', onclick:function(){ editMode=false; render(); }}, ic('done'), 'Fertig'));
+  }else{
+    if(anyDone) actions.append(h('button',{class:'pill', onclick:function(){ resetList(l); }}, ic('reset'), 'Zurücksetzen'));
+    actions.append(h('button',{class:'pill', onclick:function(){ editMode=true; render(); }}, ic('edit'), 'Bearbeiten'));
+  }
+  root.append(actions);
+  if(editMode) renderEdit(root,l); else renderUse(root,l);
+}
+function resetList(l){
+  withUndo('Liste zurückgesetzt', function(){ l.items.forEach(function(i){ i.done=false; i.doneAt=0; }); });
+}
+function toggle(l,item){
+  item.done = !item.done; item.doneAt = item.done ? Date.now() : 0; commit(); render();
+}
+function renderUse(root,l){
+  var open = l.items.filter(function(i){ return !i.done; });
+  var done = l.items.filter(function(i){ return i.done; }).sort(function(a,b){ return a.doneAt-b.doneAt; });
+  function row(i){
+    return h('li',{class:'row'+(i.done?' done':'')},
+      h('button',{class:'rowbtn', 'aria-pressed':i.done?'true':'false', onclick:function(){ toggle(l,i); }},
+        h('span',{class:'chk'}, ic('check')), h('span',{class:'txt',text:i.text})));
+  }
+  if(l.items.length===0){
+    root.append(h('div',{class:'group'}, h('div',{class:'empty',text:'Noch keine Einträge. Tippe auf Bearbeiten, um welche hinzuzufügen.'})));
+    return;
+  }
+  if(open.length){ root.append(h('ul',{class:'group'}, open.map(row))); }
+  else { root.append(h('div',{class:'group'}, h('div',{class:'empty',text:'Alles erledigt'}))); }
+  if(done.length){
+    root.append(h('div',{class:'label',text:'Erledigt ('+done.length+')'}));
+    root.append(h('ul',{class:'group'}, done.map(row)));
+  }
+}
+function renderEdit(root,l){
+  var box = h('ul',{class:'group'});
+  var addInp = h('input',{type:'text', id:'additem', placeholder:'Neuer Eintrag', maxlength:'300', autocomplete:'off', enterkeyhint:'done'});
+  function add(){
+    var v = addInp.value.trim(); if(!v) return;
+    l.items.push({id:uid('i'), text:v, done:false, doneAt:0}); commit(); render();
+    var n = document.getElementById('additem'); if(n) n.focus();
+  }
+  addInp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); add(); } });
+  root.append(h('div',{class:'group'}, h('div',{class:'addrow', style:'border-bottom:0'}, addInp, h('button',{class:'pill on', text:'Hinzufügen', onclick:add}))));
+  l.items.forEach(function(i){
+    var inp = h('input',{class:'edit', type:'text', value:i.text, maxlength:'300', 'aria-label':'Eintrag bearbeiten'});
+    inp.addEventListener('change',function(){
+      var v = inp.value.trim();
+      if(!v){ inp.value=i.text; return; }
+      i.text=v; commit();
+    });
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter') inp.blur(); });
+    var handle = h('div',{class:'handle', 'aria-label':'Eintrag verschieben'});
+    handle.innerHTML = GRIP;
+    var li = h('li',{class:'row', 'data-id':i.id}, handle, inp,
+      h('button',{class:'iconbtn del', 'aria-label':'Eintrag löschen', onclick:function(){
+        withUndo('Eintrag gelöscht', function(){ l.items = l.items.filter(function(x){ return x!==i; }); });
+      }}, ic('trash')));
+    attachDrag(handle, li, box, l);
+    box.append(li);
+  });
+  if(l.items.length) root.append(box);
+}
+function attachDrag(handle, row, ul, l){
+  handle.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    try{ ul.setPointerCapture(e.pointerId); }catch(x){}
+    row.classList.add('dragging');
+    var lastY = e.clientY;
+    var scroller = setInterval(function(){
+      if(lastY<90) window.scrollBy(0,-14); else if(lastY>window.innerHeight-90) window.scrollBy(0,14); else return;
+      place(lastY);
+    },16);
+    function place(y){
+      var before = null, sibs = [].slice.call(ul.children).filter(function(x){ return x!==row; });
+      for(var k=0;k<sibs.length;k++){
+        var r = sibs[k].getBoundingClientRect();
+        if(y < r.top + r.height/2){ before = sibs[k]; break; }
+      }
+      if(before!==row.nextSibling) ul.insertBefore(row,before);
+    }
+    function move(ev){ lastY = ev.clientY; place(lastY); }
+    function end(){
+      clearInterval(scroller);
+      ul.removeEventListener('pointermove',move);
+      ul.removeEventListener('pointerup',end);
+      ul.removeEventListener('pointercancel',end);
+      row.classList.remove('dragging');
+      var order = [].slice.call(ul.children).map(function(li){ return li.getAttribute('data-id'); });
+      l.items.sort(function(a,b){ return order.indexOf(a.id)-order.indexOf(b.id); });
+      commit();
+    }
+    ul.addEventListener('pointermove',move);
+    ul.addEventListener('pointerup',end);
+    ul.addEventListener('pointercancel',end);
+  });
+}
+
+/* ---------- Sichern und Wiederherstellen (Excel) ---------- */
+function openBackup(){
+  var info = storeMode==='account'
+    ? 'Deine Listen liegen in deinem Claude-Konto und erscheinen auf jedem Gerät, auf dem du angemeldet bist.'
+    : 'Deine Listen liegen nur auf diesem Gerät. Sichere sie regelmäßig als Excel-Datei.';
+  var body = h('div', null,
+    h('p',{text:'Jede Liste wird ein eigenes Tabellenblatt mit den Spalten Eintrag und Status. '+info}),
+    h('p',{text: state.lastExport ? 'Letzte Sicherung: '+fmtDate(state.lastExport) : 'Noch keine Sicherung vorhanden.'}));
+  sheet('Sichern und wiederherstellen', body, [
+    {label:'Als Excel sichern', icon:'save', kind:'primary', fn:exportXlsx},
+    {label:'Aus Excel wiederherstellen', icon:'load', fn:function(){ document.getElementById('file').click(); }},
+    {label:'Schließen', kind:'plain'}
+  ]);
+}
+function sheetName(name, used){
+  var base = String(name).replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,28) || 'Liste';
+  var n = base, c = 2;
+  while(used[n.toLowerCase()]){ n = base+' '+c; c++; }
+  used[n.toLowerCase()] = true; return n;
+}
+async function exportXlsx(){
+  if(!window.XLSX){ toast('Der Excel-Baustein konnte nicht geladen werden. Bitte prüfe die Verbindung.'); return; }
+  var wb = XLSX.utils.book_new(), used = {};
+  state.lists.forEach(function(l){
+    var rows = [['Eintrag','Status']].concat(l.items.map(function(i){ return [i.text, i.done?'erledigt':'offen']; }));
+    var ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{wch:44},{wch:12}];
+    XLSX.utils.book_append_sheet(wb, ws, sheetName(l.name, used));
+  });
+  if(!state.lists.length){ XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Eintrag','Status']]), 'Liste'); }
+  var buf = XLSX.write(wb,{bookType:'xlsx', type:'array'});
+  var fname = 'Merklisten '+isoDate()+'.xlsx';
+  try{
+    var dl = (window.claude && claude.use) ? await claude.use('downloads') : null;
+    if(dl){ await dl.save({filename:fname, data:buf}); }
+    else{
+      var url = URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      var a = document.createElement('a'); a.href=url; a.download=fname; document.body.append(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); },10000);
+    }
+    state.lastExport = Date.now(); commit(); render(); toast('Sicherung erstellt');
+  }catch(e){
+    if(e && e.code==='declined') return;
+    toast('Die Datei konnte nicht gespeichert werden.');
+  }
+}
+document.getElementById('file').addEventListener('change', function(ev){
+  var f = ev.target.files && ev.target.files[0]; ev.target.value='';
+  if(!f) return;
+  if(!window.XLSX){ toast('Der Excel-Baustein konnte nicht geladen werden.'); return; }
+  var rd = new FileReader();
+  rd.onload = function(){
+    var lists;
+    try{ lists = parseWorkbook(rd.result); }catch(e){ toast('Diese Datei konnte nicht gelesen werden.'); return; }
+    if(!lists.length){ toast('In der Datei wurden keine Listen gefunden.'); return; }
+    var n = lists.reduce(function(a,l){ return a+l.items.length; },0);
+    sheet('Excel-Datei einlesen', h('p',{text:lists.length+' Listen mit insgesamt '+n+' Einträgen gefunden.'}), [
+      {label:'Zu meinen Listen hinzufügen', kind:'primary', fn:function(){
+        withUndo('Listen hinzugefügt', function(){ lists.forEach(function(l){ state.lists.push(l); }); });
+      }},
+      {label:'Alle bestehenden Listen ersetzen', kind:'danger', fn:function(){
+        withUndo('Listen ersetzt', function(){ state.lists = lists; });
+      }},
+      {label:'Abbrechen', kind:'plain'}
+    ]);
+  };
+  rd.readAsArrayBuffer(f);
+});
+function parseWorkbook(buf){
+  var wb = XLSX.read(buf,{type:'array'}), out = [];
+  wb.SheetNames.forEach(function(name){
+    var rows = XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1, defval:''});
+    if(rows.length && String(rows[0][0]).trim().toLowerCase()==='eintrag') rows = rows.slice(1);
+    var items = [];
+    rows.forEach(function(r){
+      var t = String(r[0]==null?'':r[0]).trim(); if(!t) return;
+      var done = /^(erledigt|ja|x|1|true)$/i.test(String(r[1]==null?'':r[1]).trim());
+      items.push({id:uid('i'), text:t.slice(0,300), done:done, doneAt:done?Date.now():0});
+    });
+    out.push({id:uid('l'), name:String(name).slice(0,80), items:items});
+  });
+  return out;
+}
+
+/* ---------- Darstellung ---------- */
+function render(){
+  var root = document.getElementById('app');
+  var y = window.scrollY;
+  root.textContent='';
+  if(view.type==='list' && findList(view.id)) renderList(root); else renderOverview(root);
+  window.scrollTo(0,y);
+}
+
+/* ---------- Speicher im Konto (falls verfügbar) ---------- */
+async function initStore(){
+  if(!(window.claude && claude.use)) return;
+  try{
+    var caps = await Promise.all([claude.use('user'), claude.use('db')]);
+    var user = caps[0], db = caps[1];
+    var id = user ? await user.id() : null;
+    if(!db || !id) return;
+    dbRef = db.doc('data/users/'+id+'/app');
+    storeMode = 'account';
+    dbRef.onSnapshot(function(snap){
+      if(!snap.exists){
+        if(snap.metadata && snap.metadata.fromCache===false && state.updated>0) scheduleWrite();
+        return;
+      }
+      var d = snap.data(), remote = sanitize(d && d.state);
+      if(!remote) return;
+      if(remote.updated > state.updated){
+        state = remote; saveLocal();
+        var a = document.activeElement;
+        if(!(a && a.tagName==='INPUT')) route();
+      }else if(remote.updated < state.updated && snap.metadata && snap.metadata.fromCache===false && !snap.metadata.hasPendingWrites){
+        scheduleWrite();
+      }
+    }, function(){ dbRef = null; storeMode = 'local'; });
+  }catch(e){ dbRef = null; }
+}
+
+route();
+initStore();
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(function(){}); }
+})();
+</script>
+</body>
+</html>
