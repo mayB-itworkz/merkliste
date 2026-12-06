@@ -1,4 +1,4 @@
-const CACHE = 'merklisten-v6';
+const CACHE = 'merklisten-v7';
 const FILES = ['./', 'index.html', 'xlsx.full.min.js', 'dm-sans.woff2', 'schriftzug.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -11,6 +11,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (new URL(req.url).origin !== self.location.origin) return;
   const isPage = req.mode === 'navigate' || new URL(req.url).pathname.endsWith('/index.html');
   if (isPage) {
     e.respondWith(fetch(req).then(r => {
