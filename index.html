@@ -200,6 +200,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 1px
 .sheet{width:100%;max-width:600px;max-height:92%;overflow:auto;background:var(--surface);border-radius:18px 18px 0 0;padding:20px 18px 24px;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
 .sheet h2{margin:0 0 14px;font-size:22px;font-weight:700}
 .sheet p{margin:0 0 14px;color:var(--muted);font-size:17px}
+.autorow{display:flex;align-items:center;gap:12px;margin:2px 0 14px;font-size:16px}.autorow input{width:22px;height:22px;accent-color:var(--accent);flex:none}
 .sheet input[type=text],.sheet input[type=password]{width:100%;height:54px;border:1px solid var(--line-strong);border-radius:10px;padding:0 14px;background:var(--bg);margin-bottom:14px}
 .sheetbtns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .sbtn{display:flex;align-items:center;gap:14px;min-height:58px;padding:0 16px;border-radius:14px;border:1px solid var(--line);font-weight:500;font-size:18px;text-align:left}
@@ -436,7 +437,7 @@ var view = {type:'home'};
 var editMode = false, homeEdit = false, orderMode = false, pendingEdit = false, navigated = false;
 
 var meta = {rec:{}, del:{}, lastSync:0}, deviceId = '';
-function commit(){ state.updated = Date.now(); saveLocal(); trackChanges(); }
+function commit(){ state.updated = Date.now(); saveLocal(); trackChanges(); if(typeof ncAuto==='function') ncAuto(20000); }
 function withUndo(label, fn){
   var snap = JSON.stringify(state);
   fn(); commit(); render();
@@ -1759,7 +1760,7 @@ function syncSheet(){
   var body = h('div',null,
     h('p',{text:'Mit Nextcloud gleichst du Handy und Laptop direkt ab. Ohne Nextcloud geht es auch über eine Sync-Datei, die du selbst überträgt: Auf dem ersten Gerät erzeugst du sie, auf dem zweiten wählst du „Mit Sync-Datei abgleichen“ und erzeugst danach dort wieder eine.'}),
     h('p',{text:'Änderungen beider Geräte werden Eintrag für Eintrag zusammengeführt, bei Widersprüchen gilt die jüngere Änderung. Fotos sind in der Sync-Datei enthalten.'}),
-    h('p',{text: nc ? (nc.last ? 'Nextcloud zuletzt abgeglichen: '+agoText(nc.last)+' ('+fmtDate(nc.last)+')' : 'Mit Nextcloud noch nicht abgeglichen.') : (meta.lastSync ? 'Zuletzt erzeugt oder abgeglichen: '+fmtDate(meta.lastSync) : 'Noch nicht abgeglichen.')}));
+    h('p',{text: nc ? (nc.last ? 'Nextcloud zuletzt abgeglichen: '+agoText(nc.last)+' ('+fmtDate(nc.last)+')'+(nc.auto===false ? '. Automatischer Abgleich ist aus.' : '. Automatischer Abgleich ist an.') : 'Mit Nextcloud noch nicht abgeglichen.') : (meta.lastSync ? 'Zuletzt erzeugt oder abgeglichen: '+fmtDate(meta.lastSync) : 'Noch nicht abgeglichen.')}));
   var btns = nc ? [
     {label:'Mit Nextcloud abgleichen', icon:'move', kind:'primary', fn:ncSync},
     {label:'Nextcloud-Einstellungen', icon:'edit', fn:ncSetup}
@@ -1928,13 +1929,34 @@ function ncMessage(e){
   if(e && e.nc==='busy') return 'Die Datei wurde gleichzeitig von einem anderen Gerät geändert. Bitte noch einmal abgleichen.';
   return 'Der Abgleich ist fehlgeschlagen.';
 }
-async function ncSync(){
+var ncTimer = 0, ncLastAuto = 0, ncWarned = false;
+function ncSig(){
+  var str = JSON.stringify(state.categories)+JSON.stringify(meta.del), h = 5381;
+  for(var i=0;i<str.length;i++) h = ((h<<5)+h+str.charCodeAt(i))|0;
+  return h+':'+str.length;
+}
+function ncFocusBusy(){
+  var a = document.activeElement;
+  return !!document.querySelector('.overlay') || !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable));
+}
+function ncAuto(delay){
+  clearTimeout(ncTimer);
   var c = ncLoad();
-  if(!c){ ncSetup(); return; }
+  if(!c || c.auto===false || !c.last) return;
+  ncTimer = setTimeout(function run(){
+    if(ncBusy || ncFocusBusy()){ ncTimer = setTimeout(run, 6000); return; }
+    ncLastAuto = Date.now(); ncSync({silent:true});
+  }, delay||0);
+}
+async function ncSync(opts){
+  var silent = !!(opts && opts.silent);
+  var c = ncLoad();
+  if(!c){ if(!silent) ncSetup(); return; }
   if(ncBusy) return;
-  ncBusy = true; toast('Abgleich läuft …');
+  ncBusy = true; if(!silent) toast('Abgleich läuft …');
   try{
-    var text = await ncGet(c), remote = null, parsed = 0, stats = null;
+    var text = await ncGet(c), remote = null, stats = null;
+    if(silent && (!c.last || (!(opts && opts.force) && ncFocusBusy()))){ ncBusy = false; if(c.last) ncAuto(6000); return; }
     function parse(t){ try{ return readSyncFile(t); }catch(e){ throw ncErr('format'); } }
     async function mergeIn(r){
       var res = syncMerge(r); await writePhotosFrom(r, res.photos); return res.stats;
@@ -1955,6 +1977,7 @@ async function ncSync(){
     }
     var ok = false;
     for(var i=0;i<4 && !ok;i++){
+      if(text!==null && stats && !stats.replaced && !stats.added && !stats.changed && !stats.removed && c.sig && ncSig()===c.sig){ ok = true; break; }
       var out = await buildSyncText();
       var cur = await ncGet(c);
       if(cur!==text){
@@ -1965,14 +1988,16 @@ async function ncSync(){
       await ncPut(c, out); ok = true;
     }
     if(!ok) throw ncErr('busy');
-    c.last = Date.now(); ncStore(c);
+    c.last = Date.now(); c.sig = ncSig(); ncStore(c);
     meta.lastSync = c.last; saveMeta();
-    render();
     var parts = [];
     if(stats && !stats.replaced){ if(stats.added) parts.push(stats.added+' neu'); if(stats.changed) parts.push(stats.changed+' geändert'); if(stats.removed) parts.push(stats.removed+' gelöscht'); }
-    toast(stats && stats.replaced ? 'Daten aus der Nextcloud übernommen' : 'Abgleich fertig'+(parts.length ? ': '+parts.join(', ') : ''));
+    var changed = !!(stats && (stats.replaced || parts.length));
+    if(!silent || changed) render();
+    if(!silent || changed) toast(stats && stats.replaced ? 'Daten aus der Nextcloud übernommen' : 'Abgleich fertig'+(parts.length ? ': '+parts.join(', ') : ''));
   }catch(e){
-    toast(ncMessage(e));
+    if(!silent) toast(ncMessage(e));
+    else if(e && (e.nc==='auth' || e.nc==='format') && !ncWarned){ ncWarned = true; toast(ncMessage(e)); }
   }
   ncBusy = false;
 }
@@ -1986,9 +2011,11 @@ function ncSetup(){
   var fUser = field('Benutzername', {value:c.user||''});
   var fPw = field('App-Passwort', {type:'password', value:c.pw||'', autocomplete:'new-password'});
   var fDir = field('Ordner in der Nextcloud', {value:c.folder!=null ? c.folder : 'Merklisten'});
+  var chk = h('input',{type:'checkbox', id:'ncauto'}); chk.checked = c.auto!==false;
+  var autoRow = h('label',{class:'autorow'}, chk, h('span',{text:'Beim Öffnen und nach Änderungen automatisch abgleichen'}));
   var body = h('div',null,
     h('p',{text:'Das App-Passwort erzeugst du in der Nextcloud unter Einstellungen, Sicherheit. Es wird nur auf diesem Gerät gespeichert. Der Ordner wird bei Bedarf angelegt.'}),
-    fUrl.label, fUrl.inp, fUser.label, fUser.inp, fPw.label, fPw.inp, fDir.label, fDir.inp);
+    fUrl.label, fUrl.inp, fUser.label, fUser.inp, fPw.label, fPw.inp, fDir.label, fDir.inp, autoRow);
   var btns = [{label:'Speichern und abgleichen', kind:'primary', keep:true, fn:go}];
   if(ncLoad()) btns.push({label:'Verbindung entfernen', kind:'danger', fn:function(){ try{ localStorage.removeItem(LS_NC); }catch(e){} toast('Nextcloud-Verbindung entfernt'); }});
   btns.push({label:'Abbrechen', kind:'plain'});
@@ -2002,7 +2029,7 @@ function ncSetup(){
     var folder = fDir.inp.value.replace(/^\/+|\/+$/g,'').trim();
     var old = ncLoad();
     var keepLast = old && old.url===url && old.user===user ? old.last : 0;
-    ncStore({url:url, user:user, pw:pw, folder:folder, last:keepLast||0});
+    ncStore({url:url, user:user, pw:pw, folder:folder, last:keepLast||0, sig:keepLast&&old ? old.sig : '', auto:chk.checked});
     s.close(); ncSync();
   }
 }
@@ -2351,6 +2378,12 @@ function render(){
 }
 
 route();
+ncAuto(600);
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState==='visible'){ if(Date.now()-ncLastAuto>30000) ncAuto(300); }
+  else{ var c = ncLoad(); if(c && c.auto!==false && c.last && ncSig()!==c.sig){ clearTimeout(ncTimer); ncSync({silent:true, force:true}); } }
+});
+window.addEventListener('online', function(){ ncAuto(1000); });
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
 if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(function(){}); }
 })();
