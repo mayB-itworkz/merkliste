@@ -1,4 +1,4 @@
-const CACHE = 'merklisten-v3';
+const CACHE = 'merklisten-v4';
 const FILES = ['./', 'index.html', 'xlsx.full.min.js', 'dm-sans.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
