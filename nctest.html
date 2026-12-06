@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nextcloud-Verbindungstest</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#1f2a28}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input{width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid #b9c4c1;border-radius:8px}
+button{margin-top:18px;padding:12px 20px;font:inherit;font-weight:600;border:0;border-radius:10px;background:#2f6b62;color:#fff}
+pre{white-space:pre-wrap;background:#eef3f2;padding:12px;border-radius:8px}
+small{color:#5c6b68}
+</style></head><body>
+<h1>Nextcloud-Verbindungstest</h1>
+<p>Dieser Test schreibt eine kleine Textdatei in dein Nextcloud-Konto und liest sie wieder. Die Zugangsdaten werden nicht gespeichert und nur an deinen Nextcloud-Server geschickt.</p>
+<label for="u">Adresse deiner Nextcloud</label>
+<input id="u" placeholder="https://nx12345.your-storageshare.de" autocomplete="off">
+<label for="n">Benutzername</label>
+<input id="n" autocomplete="off">
+<label for="p">App-Passwort</label>
+<input id="p" type="password" autocomplete="off">
+<small>Das App-Passwort erzeugst du in Nextcloud unter Einstellungen, Sicherheit.</small>
+<br><button id="go">Test starten</button>
+<pre id="out">Noch nicht gestartet.</pre>
+<script>
+(function(){
+  var out = document.getElementById('out');
+  function say(t){ out.textContent += '\n'+t; }
+  document.getElementById('go').addEventListener('click', async function(){
+    var base = document.getElementById('u').value.trim().replace(/\/+$/,'');
+    var user = document.getElementById('n').value.trim(), pw = document.getElementById('p').value;
+    out.textContent = 'Starte von '+location.origin;
+    if(!/^https:\/\//.test(base) || !user || !pw){ say('Bitte alle Felder ausfüllen, die Adresse muss mit https:// beginnen.'); return; }
+    var url = base+'/remote.php/dav/files/'+encodeURIComponent(user)+'/merklisten-test.txt';
+    var auth = 'Basic '+btoa(unescape(encodeURIComponent(user+':'+pw)));
+    var stamp = 'Test '+new Date().toISOString();
+    try{
+      var r = await fetch(url,{method:'PUT', headers:{'Authorization':auth,'Content-Type':'text/plain'}, body:stamp});
+      say('Schreiben: Status '+r.status+(r.ok?' (in Ordnung)':' (Fehler)'));
+      if(!r.ok){ say('Bei 401 sind Benutzername oder App-Passwort falsch, bei 404 die Adresse.'); return; }
+      var g = await fetch(url,{headers:{'Authorization':auth}});
+      var txt = await g.text();
+      say('Lesen: Status '+g.status+(txt===stamp ? ', Inhalt stimmt überein.' : ', Inhalt weicht ab.'));
+      say(txt===stamp ? '\nErgebnis: Die Verbindung funktioniert. Die Datei merklisten-test.txt liegt in deinem Nextcloud-Hauptordner und kann gelöscht werden.' : '\nErgebnis: Zugriff möglich, aber der Inhalt stimmt nicht.');
+    }catch(e){
+      say('Verbindung blockiert: '+e.message);
+      say('\nDas deutet meist darauf hin, dass der Server Zugriffe von dieser Seite nicht erlaubt (CORS). Prüfe, ob die Nextcloud-App WebAppPassword installiert ist und dass unter ihren Einstellungen die Adresse '+location.origin+' als erlaubte Herkunft für WebDAV eingetragen ist.');
+    }
+  });
+})();
+</script></body></html>

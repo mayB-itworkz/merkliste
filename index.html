@@ -9,6 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+@font-face{font-family:'Schriftzug';font-style:normal;font-weight:400;font-display:swap;src:url(schriftzug.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url(dm-sans.woff2) format('woff2')}
 /* Plan: helle, ruhige Oberfläche, eine Schrift. Jede Kategorie hat eine eigene Farbe (Variable --h als Farbton),
    daraus entstehen Kachel, Akzent und leichter Hintergrund. Die Startseite bleibt in neutralem Petrol. */
@@ -56,6 +57,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <style>
 #app{max-width:600px;margin:0 auto;padding:0 16px 120px}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 12px;display:flex;align-items:center;gap:6px}
+h1.catname{font-family:'Schriftzug','DM Sans',system-ui,sans-serif;font-weight:400;font-size:40px;line-height:1.1;letter-spacing:.01em}
 h1{font-size:29px;line-height:1.2;margin:0;font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:balance}
 .iconbtn{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
 .iconbtn:active{background:var(--accent-soft)}
@@ -75,13 +77,14 @@ h1{font-size:29px;line-height:1.2;margin:0;font-weight:700;flex:1;min-width:0;ov
 .hint{background:var(--accent-soft);border-radius:14px;padding:16px 18px;margin-bottom:16px;font-size:17px}
 .hint p{margin:0 0 10px}
 .foot{margin-top:22px;font-size:14.5px;color:var(--muted);text-align:center}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(170px,calc((100% - 36px)/4)),1fr));gap:12px}
+#app.home{max-width:1040px}
 .tile{--t-bg:hsl(var(--h) 48% 91%);--t-fg:hsl(var(--h) 44% 31%);--t-ln:hsl(var(--h) 34% 81%);
   position:relative;aspect-ratio:1;border-radius:20px;background:var(--t-bg);border:1px solid var(--t-ln);color:var(--t-fg);
   display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:16px;text-align:left;min-width:0}
 .tile:active{filter:brightness(.97)}
 .tile .ti svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.tile .tn{display:block;font-weight:700;font-size:clamp(14px,4.15vw,18px);line-height:1.2;color:var(--ink);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.tile .tn{display:block;font-family:'Schriftzug','DM Sans',system-ui,sans-serif;font-weight:400;font-size:clamp(22px,6.2vw,28px);line-height:1.1;letter-spacing:.01em;color:var(--ink);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 .tile .tm{display:block;font-size:14.5px;color:var(--muted);margin-top:2px}
 .tile .badge{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:var(--surface);color:var(--t-fg);display:grid;place-items:center;border:1px solid var(--t-ln)}
 .tile .badge svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -93,6 +96,31 @@ h1{font-size:29px;line-height:1.2;margin:0;font-weight:700;flex:1;min-width:0;ov
 }
 :root[data-theme="dark"] .tile{--t-bg:hsl(var(--h) 22% 19%);--t-fg:hsl(var(--h) 52% 72%);--t-ln:hsl(var(--h) 18% 28%)}
 @media (max-width:400px){.tile{padding:14px}}
+.tabwrap+.hint2{margin-top:12px}
+.tabbtn{display:none}
+@media (min-width:900px){.tabbtn{display:flex}}
+#app.wide{max-width:none;padding:0 24px 80px}
+.tabbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.tabbar .pill{height:40px;padding:0 14px;font-size:15px;gap:6px}
+.tabbar .pill svg{width:18px;height:18px}
+.tabbar .pill:disabled{opacity:.4}
+.tabcount{color:var(--muted);font-size:15px;margin-left:8px}
+.tabwrap{overflow:auto;max-height:calc(100vh - 190px);border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table.tab{border-collapse:separate;border-spacing:0;width:100%;font-size:15.5px}
+.tab th{position:sticky;top:0;z-index:2;background:var(--accent-soft);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tab td{border-bottom:1px solid var(--line);padding:0;vertical-align:top}
+.tab tr.sel td{background:var(--accent-soft)}
+.tab tr.headrow td{background:var(--bg);font-weight:700}
+.tab td input[type=text],.tab td input[type=number],.tab td input[type=date],.tab td select,.tab td textarea{width:100%;border:2px solid transparent;background:transparent;padding:7px 8px;font:inherit;border-radius:0;color:var(--ink)}
+.tab td textarea{resize:none;overflow:hidden;display:block;min-height:36px}
+.tab td input:focus,.tab td select:focus,.tab td textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.tab td.c-sel,.tab th.c-sel,.tab td.c-head,.tab td.c-done{text-align:center;width:46px}
+.tab td input[type=checkbox]{width:20px;height:20px;margin:9px 0;accent-color:var(--accent)}
+.tab .c-list{width:170px}.tab .c-n{width:90px}.tab .c-unit{width:120px}.tab .c-last{width:170px}.tab .c-status{width:190px;padding:8px 10px;color:var(--muted)}.tab .c-status.due{color:var(--danger);font-weight:600}.tab .c-photo{width:70px;padding:8px 10px;color:var(--muted)}
+.tab .c-notes{width:40%}.tab .c-text{min-width:240px}
+.lbl{display:block;font-weight:600;margin:12px 0 4px;font-size:15px}
+.lbl.chk{display:flex;align-items:center;gap:6px}
+.sheet select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;font-size:16px;color:var(--ink)}
 .tile .grip{position:absolute;top:10px;right:52px;width:38px;height:38px;border-radius:50%;background:var(--surface);color:var(--t-fg);border:1px solid var(--t-ln);display:grid;place-items:center;touch-action:none;cursor:grab}
 .tile .grip svg{width:20px;height:20px;fill:currentColor;stroke:none}
 .tile.dragging,.card.dragging{position:relative;z-index:4;box-shadow:0 10px 28px rgba(0,0,0,.22);transition:none}
@@ -194,6 +222,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 1px
 <div id="toasts" role="status" aria-live="polite"></div>
 <input type="file" id="photofile" accept="image/*" hidden>
 <input type="file" id="ocrfile" accept="image/*" hidden>
+<input type="file" id="syncfile" accept=".json,application/json" hidden>
 <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 
 <script src="xlsx.full.min.js"></script>
@@ -220,6 +249,9 @@ var ICONS={
   back:'<path d="M15 6l-6 6 6 6"/>',
   more:'<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  tabelle:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 5v14"/>',
+  up:'<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/>',
+  down:'<path d="M12 5v13M6.5 12.5L12 18l5.5-5.5"/>',
   edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',
   reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -318,6 +350,14 @@ var EXTRAS = {
   notes:[{key:'sections', label:'Abschnitte', help:'Unterteilt eine Gruppe in Abschnitte, die du selbst benennst.'},
          {key:'photo', label:'Foto', help:'Jeder Eintrag kann zusätzlich ein Foto bekommen.'}]
 };
+function emptyList(type, name){ return isText(type) ? mkGroup(name,[]) : mkList(name,[]); }
+function listEmpty(l){ return (l.people ? l.people.length : l.items.length)===0; }
+function listMeta(cat, l){
+  if(isText(cat.type)){ var np = realCount(l); return np===0 ? 'Noch leer' : (np===1 ? '1 Eintrag' : np+' Einträge'); }
+  var real = l.items.filter(function(i){ return !i.head; }), open = real.filter(function(i){ return !i.done; }).length;
+  if(cat.type==='recurring'){ var od = real.filter(isDue).length; return real.length===0 ? 'Noch leer' : (od===0 ? 'Nichts fällig' : od+' fällig'); }
+  return real.length===0 ? 'Noch leer' : (open===0 ? 'Alles erledigt' : open+' von '+real.length+' offen');
+}
 function mkGroup(name, people){ return {id:uid('l'), name:name, people:(people||[]).map(function(p){ return mkPerson(p[0],p[1]); })}; }
 function mkPerson(name, notes){ return {id:uid('p'), name:name, notes:notes||'', photo:false}; }
 function mkCat(name,color,icon,lists,type){ return {id:uid('k'), name:name, color:color, icon:icon, type:type||'checklist', lists:lists||[]}; }
@@ -349,6 +389,7 @@ function cleanList(l, type, sec){
   if(isText(type)){
     o.people = (Array.isArray(l.people)?l.people:[]).map(function(p){
       var o3 = {id:cleanId(p.id,'p'), name:String(p.name||'Ohne Titel').slice(0,120), notes:String(p.notes||'').slice(0,20000), photo:type==='people' && !!p.photo};
+      if(p.pv) o3.pv = +p.pv||0;
       if(sec && p.head){ o3.head = true; o3.notes = ''; o3.photo = false; }
       return o3;
     });
@@ -374,6 +415,10 @@ function sanitize(s){
       var cc = {id:cleanId(c.id,'k'), name:name, color:validColor(c.color), icon:validIcon(c.icon), type:type,
         lists:lists.map(function(l){ return cleanList(l,type,sec); })};
       if(sec) cc.sec = true;
+      if(c.flat){
+        if(cc.lists.length===0) cc.lists.push(cleanList({name:name}, type, sec));
+        if(cc.lists.length===1) cc.flat = true;
+      }
       return cc;
     });
   }else if(Array.isArray(s.lists)){
@@ -390,11 +435,12 @@ var state = loadLocal() || defaultState();
 var view = {type:'home'};
 var editMode = false, homeEdit = false, orderMode = false, pendingEdit = false, navigated = false;
 
-function commit(){ state.updated = Date.now(); saveLocal(); }
+var meta = {rec:{}, del:{}, lastSync:0}, deviceId = '';
+function commit(){ state.updated = Date.now(); saveLocal(); trackChanges(); }
 function withUndo(label, fn){
   var snap = JSON.stringify(state);
   fn(); commit(); render();
-  toast(label, {label:'Rückgängig', fn:function(){ state = sanitize(JSON.parse(snap)); commit(); render(); }});
+  toast(typeof label==='function' ? label() : label, {label:'Rückgängig', fn:function(){ state = sanitize(JSON.parse(snap)); commit(); render(); }});
 }
 function findCat(id){ return state.categories.filter(function(c){ return c.id===id; })[0]; }
 function locate(listId){
@@ -451,9 +497,12 @@ function askText(title, value, okLabel, onOk){
 /* ---------- Navigation ---------- */
 function route(){
   var hash = location.hash.slice(1), loc;
+  if(view && view.type==='table' && hash.indexOf('tabelle-')!==0) tabPrune();
+  if(hash.indexOf('tabelle-')!==0 || !view || view.type!=='table') tabSel = {};
   if(hash.indexOf('person-')===0 && (loc=locatePerson(hash.slice(7)))) view = {type:'person', id:loc.person.id};
-  else if(hash.indexOf('liste-')===0 && (loc=locate(hash.slice(6)))) view = {type:'list', id:loc.list.id};
+  else if(hash.indexOf('liste-')===0 && (loc=locate(hash.slice(6)))) view = loc.cat.flat ? {type:'cat', id:loc.cat.id} : {type:'list', id:loc.list.id};
   else if(hash.indexOf('kat-')===0 && findCat(hash.slice(4))) view = {type:'cat', id:hash.slice(4)};
+  else if(hash.indexOf('tabelle-')===0 && findCat(hash.slice(8))) view = {type:'table', id:hash.slice(8)};
   else if(hash==='suche') view = {type:'search'};
   else view = {type:'home'};
   render();
@@ -490,7 +539,7 @@ function renderHome(root){
   var grid = h('div',{class:'grid'});
   state.categories.forEach(function(c){
     var n = c.lists.length, one = isText(c.type) ? 'Gruppe' : 'Liste', many = isText(c.type) ? 'Gruppen' : 'Listen';
-    var meta = n===0 ? 'Noch leer' : (n===1 ? '1 '+one : n+' '+many);
+    var meta = c.flat && c.lists[0] ? listMeta(c, c.lists[0]) : (n===0 ? 'Noch leer' : (n===1 ? '1 '+one : n+' '+many));
     var grip = null;
     if(homeEdit && state.categories.length>1){ grip = h('span',{class:'grip', 'aria-label':'Kategorie verschieben'}); grip.innerHTML = GRIP; }
     var tile = h('button',{class:'tile', 'data-id':homeEdit?c.id:null, style:'--h:'+hueOf(c.color), onclick:function(){ if(homeEdit) categorySheet(c); else go('kat-'+c.id); }},
@@ -512,16 +561,17 @@ function nextColor(){
   return PALETTE[state.categories.length % PALETTE.length].key;
 }
 function categorySheet(cat){
-  var draft = {color: cat?cat.color:nextColor(), icon: cat?cat.icon:'stern', main: cat?mainOf(cat.type):'checklist', sections: cat?secOf(cat):false, photo: cat?cat.type==='people':false};
+  var draft = {color: cat?cat.color:nextColor(), icon: cat?cat.icon:'stern', main: cat?mainOf(cat.type):'checklist', sections: cat?secOf(cat):false, photo: cat?cat.type==='people':false, multi: cat ? !cat.flat : true};
   var was = {sections:draft.sections, photo:draft.photo};
-  var canType = !cat || cat.lists.length===0;
+  var canType = !cat || cat.lists.length===0 || (!!cat.flat && cat.lists.every(listEmpty));
+  var canFlat = !cat || cat.lists.length<=1;
   var typeWrap = h('div',{class:'typebtns'}), extraWrap = h('div'), mainHelp = h('p',{class:'help'});
   var inp = h('input',{type:'text', value:cat?cat.name:'', maxlength:'40', placeholder:'Name der Kategorie', autocomplete:'off', 'aria-label':'Name der Kategorie'});
   var sw = h('div',{class:'swatches'}), icw = h('div',{class:'icons'});
   function paint(){
     sw.textContent=''; icw.textContent=''; typeWrap.textContent=''; extraWrap.textContent='';
     [['checklist','Checkliste'],['notes','Notizliste'],['recurring','Intervallliste']].forEach(function(t){
-      typeWrap.append(h('button',{class:'pill'+(draft.main===t[0]?' on':''), 'aria-pressed':draft.main===t[0]?'true':'false', text:t[1], onclick:function(){ if(draft.main!==t[0]){ draft.main=t[0]; draft.sections=false; draft.photo=false; } paint(); }}));
+      typeWrap.append(h('button',{class:'pill'+(draft.main===t[0]?' on':''), 'aria-pressed':draft.main===t[0]?'true':'false', text:t[1], onclick:function(){ if(draft.main!==t[0]){ draft.main=t[0]; draft.sections=false; draft.photo=false; if(!cat) draft.multi = t[0]!=='recurring'; } paint(); }}));
     });
     mainHelp.textContent = {checklist:'Einträge zum Abhaken.', notes:'Einträge mit freiem Text, zum Beispiel für Personen oder Rezepte.', recurring:'Wiederkehrende Aufgaben mit festem Intervall. Fällige Aufgaben stehen rot oben.'}[draft.main];
     var exs = EXTRAS[draft.main], row = h('div',{class:'typebtns'}), anyLocked = false, helps = [];
@@ -530,7 +580,15 @@ function categorySheet(cat){
       row.append(h('button',{class:'pill'+(draft[ex.key]?' on':''), 'aria-pressed':draft[ex.key]?'true':'false', disabled:locked?'disabled':null, onclick:function(){ draft[ex.key]=!draft[ex.key]; paint(); }}, draft[ex.key]?ic('check'):null, ex.label));
       helps.push(h('p',{class:'help',text:ex.label+': '+ex.help}));
     });
-    if(exs.length) extraWrap.append(h('div',{class:'label',text:'Zusätze'}), row, helps, anyLocked ? h('p',{class:'help',text:'Eingeschaltete Zusätze lassen sich nur abschalten, solange die Kategorie noch leer ist, damit nichts verloren geht.'}) : null);
+    if(exs.length) {
+      extraWrap.append(h('div',{class:'label',text:'Zusätze'}), row);
+      helps.forEach(function(p){ extraWrap.append(p); });
+      if(anyLocked) extraWrap.append(h('p',{class:'help',text:'Eingeschaltete Zusätze lassen sich nur abschalten, solange die Kategorie noch leer ist, damit nichts verloren geht.'}));
+    }
+    var noun = draft.main==='notes' ? 'Gruppen' : 'Listen', lockMulti = draft.multi && !canFlat;
+    extraWrap.append(h('div',{class:'label',text:'Gliederung'}),
+      h('div',{class:'typebtns'}, h('button',{class:'pill'+(draft.multi?' on':''), 'aria-pressed':draft.multi?'true':'false', disabled:lockMulti?'disabled':null, onclick:function(){ draft.multi=!draft.multi; paint(); }}, draft.multi?ic('check'):null, 'Mehrere '+noun)),
+      h('p',{class:'help',text: lockMulti ? 'Diese Kategorie enthält mehrere '+noun+'. Ausschalten geht erst, wenn höchstens eine übrig ist.' : (draft.multi ? 'Die Kategorie enthält mehrere '+noun+', zum Beispiel '+(draft.main==='notes'?'Familie und Nachbarn.':'Camping und Konferenz.') : 'Ohne Zwischenebene: Die Kategorie öffnet direkt die Einträge.')}));
     PALETTE.forEach(function(p){
       sw.append(h('button',{class:'sw'+(draft.color===p.key?' sel':''), style:'--h:'+p.hue, 'aria-label':p.label, 'aria-pressed':draft.color===p.key?'true':'false', onclick:function(){ draft.color=p.key; paint(); }}));
     });
@@ -555,8 +613,19 @@ function categorySheet(cat){
     s.close();
     var ty = draft.main==='recurring' ? 'recurring' : (draft.main==='notes' ? (draft.photo?'people':'notes') : (draft.sections?'sections':'checklist'));
     var sc = draft.main==='notes' && draft.sections;
-    if(cat){ cat.name=name; cat.color=draft.color; cat.icon=draft.icon; cat.type=ty; if(sc) cat.sec=true; else delete cat.sec; }
-    else{ var nc = mkCat(name, draft.color, draft.icon, [], ty); if(sc) nc.sec=true; state.categories.push(nc); }
+    if(cat){
+      var oldName = cat.name, oldText = isText(cat.type);
+      cat.name=name; cat.color=draft.color; cat.icon=draft.icon; cat.type=ty; if(sc) cat.sec=true; else delete cat.sec;
+      if(!draft.multi){
+        cat.flat = true;
+        if(!cat.lists.length || (canType && oldText!==isText(ty))) cat.lists = [emptyList(ty, name)];
+        else if(cat.lists[0].name===oldName) cat.lists[0].name = name;
+      }else delete cat.flat;
+    }else{
+      var nc = mkCat(name, draft.color, draft.icon, [], ty); if(sc) nc.sec=true;
+      if(!draft.multi){ nc.flat = true; nc.lists.push(emptyList(ty, name)); }
+      state.categories.push(nc);
+    }
     commit(); render();
   }
   inp.addEventListener('keydown',function(e){ if(e.key==='Enter') save(); });
@@ -567,22 +636,17 @@ function categorySheet(cat){
 function renderCat(root, cat){
   root.append(h('div',{class:'top'},
     h('button',{class:'iconbtn', 'aria-label':'Zurück zur Startseite', onclick:function(){ goBack(''); }}, ic('back')),
-    h('h1',{text:cat.name})
+    h('h1',{class:'catname', text:cat.name})
   ));
   var people = isText(cat.type);
+  root.append(h('div',{class:'actions tabbtn'}, h('button',{class:'pill', onclick:function(){ go('tabelle-'+cat.id); }}, ic('tabelle'), 'Als Tabelle bearbeiten')));
   if(!cat.lists.length) root.append(h('div',{class:'hint'}, h('p',{text:people?'Hier gibt es noch keine Gruppen.':'Hier gibt es noch keine Listen.', style:'margin:0'})));
   if(cat.lists.length>1){
     root.append(h('div',{class:'actions'}, h('button',{class:'pill'+(orderMode?' on':''), onclick:function(){ orderMode=!orderMode; render(); }}, ic(orderMode?'done':'sort'), orderMode?'Fertig':'Reihenfolge ändern')));
   }
   var holder = h('div',{class:'cards'});
   cat.lists.forEach(function(l){
-    var meta;
-    if(people){ var np = realCount(l); meta = np===0 ? 'Noch leer' : (np===1 ? '1 Eintrag' : np+' Einträge'); }
-    else{
-      var real = l.items.filter(function(i){ return !i.head; }), open = real.filter(function(i){ return !i.done; }).length;
-      if(cat.type==='recurring'){ var od = real.filter(isDue).length; meta = real.length===0 ? 'Noch leer' : (od===0 ? 'Nichts fällig' : od+' fällig'); }
-      else meta = real.length===0 ? 'Noch leer' : (open===0 ? 'Alles erledigt' : open+' von '+real.length+' offen');
-    }
+    var meta = listMeta(cat, l);
     var text = [h('div',{class:'name',text:l.name}), h('div',{class:'meta',text:meta})];
     if(orderMode && cat.lists.length>1){
       var hd = h('div',{class:'handle', 'aria-label':'Verschieben'}); hd.innerHTML = GRIP;
@@ -612,7 +676,7 @@ function listMenu(cat,l){
       var c = {id:uid('l'), name:l.name+' Kopie', items:l.items.map(function(i){ var c2 = {id:uid('i'), text:i.text, done:false, doneAt:0}; if(i.head) c2.head = true; if(i.unit){ c2.n = i.n; c2.unit = i.unit; c2.last = 0; } return c2; })};
       cat.lists.splice(cat.lists.indexOf(l)+1,0,c); commit(); render(); toast('Liste dupliziert');
   }});
-  if(state.categories.some(function(c){ return c!==cat && c.type===cat.type; })) btns.push({label:'In andere Kategorie verschieben', icon:'move', fn:function(){ moveList(cat,l); }});
+  if(state.categories.some(function(c){ return c!==cat && c.type===cat.type && !c.flat; })) btns.push({label:'In andere Kategorie verschieben', icon:'move', fn:function(){ moveList(cat,l); }});
   btns.push({label:'Löschen', icon:'trash', kind:'danger', fn:function(){
     withUndo((isText(cat.type)?'Gruppe „':'Liste „')+l.name+'“ gelöscht', function(){ cat.lists = cat.lists.filter(function(x){ return x!==l; }); });
   }});
@@ -620,7 +684,7 @@ function listMenu(cat,l){
   sheet(l.name, h('div'), btns);
 }
 function moveList(cat,l){
-  var btns = state.categories.filter(function(c){ return c!==cat && c.type===cat.type; }).map(function(c){
+  var btns = state.categories.filter(function(c){ return c!==cat && c.type===cat.type && !c.flat; }).map(function(c){
     return {label:c.name, dot:hueOf(c.color), fn:function(){
       cat.lists = cat.lists.filter(function(x){ return x!==l; }); c.lists.push(l); commit(); render();
       toast('Verschoben nach '+c.name);
@@ -634,16 +698,17 @@ function renameList(l){
 }
 
 /* ---------- Listenseite ---------- */
+function flatTabBtn(cat){ return h('div',{class:'actions tabbtn'}, h('button',{class:'pill', onclick:function(){ go('tabelle-'+cat.id); }}, ic('tabelle'), 'Als Tabelle bearbeiten')); }
 function renderList(root, loc){
   var l = loc.list;
   root.append(h('div',{class:'top'},
-    h('button',{class:'iconbtn', 'aria-label':'Zurück zu '+loc.cat.name, onclick:function(){ goBack('kat-'+loc.cat.id); }}, ic('back')),
-    h('h1',{text:l.name})
+    h('button',{class:'iconbtn', 'aria-label':loc.flat?'Zurück zur Startseite':'Zurück zu '+loc.cat.name, onclick:function(){ goBack(loc.flat ? '' : 'kat-'+loc.cat.id); }}, ic('back')),
+    h('h1',{class:loc.flat?'catname':null, text:loc.flat ? loc.cat.name : l.name})
   ));
   var anyDone = l.items.some(function(i){ return i.done; });
   var actions = h('div',{class:'actions'});
   if(editMode){
-    actions.append(h('button',{class:'pill', onclick:function(){ renameList(l); }}, ic('edit'), 'Umbenennen'));
+    if(!loc.flat) actions.append(h('button',{class:'pill', onclick:function(){ renameList(l); }}, ic('edit'), 'Umbenennen'));
     actions.append(h('button',{class:'pill on', onclick:function(){ editMode=false; render(); }}, ic('done'), 'Fertig'));
   }else{
     if(anyDone) actions.append(h('button',{class:'pill', onclick:function(){ resetList(l); }}, ic('reset'), 'Zurücksetzen'));
@@ -651,6 +716,7 @@ function renderList(root, loc){
     if(l.items.length) actions.append(h('button',{class:'pill', onclick:function(){ shareList(loc.cat,l); }}, ic('share'), 'Teilen und sichern'));
   }
   root.append(actions);
+  if(loc.flat) root.append(flatTabBtn(loc.cat));
   var sec = loc.cat.type==='sections', rec = loc.cat.type==='recurring';
   if(rec){ if(editMode) renderRecEdit(root,l); else renderRecUse(root,l); }
   else if(editMode) renderEdit(root,l,sec); else if(sec) renderUseSections(root,l); else renderUse(root,l);
@@ -966,16 +1032,16 @@ document.getElementById('photofile').addEventListener('change', async function(e
   try{
     var blob = await processPhoto(f);
     await putPhoto(p.id, blob);
-    forgetPhotoURL(p.id); p.photo = true; commit(); render();
+    forgetPhotoURL(p.id); p.photo = true; p.pv = Date.now(); commit(); render();
   }catch(e){ toast('Das Foto konnte nicht gespeichert werden.'); }
 });
 function photoSheet(p){
   var btns = [{label:p.photo?'Anderes Foto aufnehmen oder wählen':'Foto aufnehmen oder wählen', icon:'kamera', kind:'primary', fn:function(){ photoTarget = p; document.getElementById('photofile').click(); }}];
   if(p.photo) btns.push({label:'Foto entfernen', icon:'trash', kind:'danger', fn:function(){
-    p.photo = false; commit(); forgetPhotoURL(p.id); delPhoto(p.id).catch(function(){}); render();
+    p.photo = false; p.pv = Date.now(); commit(); forgetPhotoURL(p.id); delPhoto(p.id).catch(function(){}); render();
   }});
   btns.push({label:'Abbrechen', kind:'plain'});
-  sheet('Foto', h('p',{text:'Das Foto bleibt nur auf diesem Gerät und ist nicht Teil der Excel-Sicherung.'}), btns);
+  sheet('Foto', h('p',{text:'Das Foto ist nicht Teil der Excel-Sicherung. Es geht in die Sync-Datei ein, mit der du Geräte abgleichst.'}), btns);
 }
 
 /* ---------- Gruppe und Eintrag (Listenart Personen) ---------- */
@@ -996,9 +1062,10 @@ function realCount(g){ return g.people.filter(function(p){ return !p.head; }).le
 function renderGroup(root, loc){
   var g = loc.list, cat = loc.cat, sec = secOf(cat);
   root.append(h('div',{class:'top'},
-    h('button',{class:'iconbtn', 'aria-label':'Zurück zu '+cat.name, onclick:function(){ goBack('kat-'+cat.id); }}, ic('back')),
-    h('h1',{text:g.name})
+    h('button',{class:'iconbtn', 'aria-label':loc.flat?'Zurück zur Startseite':'Zurück zu '+cat.name, onclick:function(){ goBack(loc.flat ? '' : 'kat-'+cat.id); }}, ic('back')),
+    h('h1',{class:loc.flat?'catname':null, text:loc.flat ? cat.name : g.name})
   ));
+  if(loc.flat) root.append(flatTabBtn(cat));
   if(g.people.length>0){
     var gact = h('div',{class:'actions'});
     if(g.people.length>1) gact.append(h('button',{class:'pill'+(orderMode?' on':''), onclick:function(){ orderMode=!orderMode; render(); }}, ic(orderMode?'done':'sort'), orderMode?'Fertig':'Reihenfolge ändern'));
@@ -1176,6 +1243,620 @@ function ocrLines(text){
   }).filter(Boolean);
 }
 
+/* ---------- Tabellenansicht (Laptop) ---------- */
+var tabSel = {}, tabFocusNext = null;
+function famOf(cat){ return cat.type==='recurring' ? 'rec' : (isText(cat.type) ? 'text' : 'check'); }
+function entriesOf(l){ return l.people || l.items; }
+function entTextKey(cat){ return famOf(cat)==='text' ? 'name' : 'text'; }
+function tabRows(cat){
+  var rows = [];
+  cat.lists.forEach(function(l){ entriesOf(l).forEach(function(e){ rows.push({l:l, e:e}); }); });
+  return rows;
+}
+function tabCols(cat){
+  var f = famOf(cat), sec = secOf(cat), c = [];
+  if(!cat.flat) c.push({k:'list', label:'Liste', cls:'c-list'});
+  if(sec) c.push({k:'head', label:'Abschnitt', cls:'c-head'});
+  if(f==='check') c.push({k:'done', label:'Erledigt', cls:'c-done'}, {k:'text', label:'Eintrag', cls:'c-text'});
+  else if(f==='text'){ c.push({k:'name', label:'Name', cls:'c-text'}, {k:'notes', label:'Notizen', cls:'c-notes'}); if(cat.type==='people') c.push({k:'photo', label:'Foto', cls:'c-photo'}); }
+  else c.push({k:'text', label:'Aufgabe', cls:'c-text'}, {k:'n', label:'Alle', cls:'c-n'}, {k:'unit', label:'Einheit', cls:'c-unit'}, {k:'last', label:'Zuletzt erledigt', cls:'c-last'}, {k:'status', label:'Status', cls:'c-status'});
+  return c;
+}
+function newEntry(cat, text){
+  var f = famOf(cat);
+  if(f==='text') return {id:uid('p'), name:text||'', notes:'', photo:false};
+  if(f==='rec') return {id:uid('i'), text:text||'', done:false, doneAt:0, n:1, unit:'w', last:0};
+  return {id:uid('i'), text:text||'', done:false, doneAt:0};
+}
+function tabTargetList(cat){
+  var selRow = tabRows(cat).filter(function(r){ return tabSel[r.e.id]; }).pop();
+  if(selRow) return selRow.l;
+  if(!cat.lists.length){ var l = emptyList(cat.type, cat.name); cat.lists.push(l); return l; }
+  return cat.lists[cat.lists.length-1];
+}
+function tabAddRow(cat, l, afterEntry, focusCol){
+  var arr = entriesOf(l), e = newEntry(cat), ix = afterEntry ? arr.indexOf(afterEntry)+1 : arr.length;
+  arr.splice(ix, 0, e); commit();
+  tabFocusNext = {id:e.id, c:focusCol || (famOf(cat)==='text'?'name':'text')};
+  render(); return e;
+}
+function tabPrune(){
+  state.categories.forEach(function(cat){
+    var k = entTextKey(cat), changed = false;
+    cat.lists.forEach(function(l){
+      var arr = entriesOf(l), keep = arr.filter(function(e){ return String(e[k]||'').trim() || (famOf(cat)==='text' && (e.notes||e.photo)); });
+      if(keep.length!==arr.length){ arr.length = 0; keep.forEach(function(e){ arr.push(e); }); changed = true; }
+    });
+    if(changed) commit();
+  });
+}
+function parseBool(v){ return /^(x|ja|j|yes|y|1|true|wahr|erledigt|fertig|☑|✓|✔)$/i.test(String(v).trim()); }
+function parseUnitCell(v){
+  var s = String(v).trim().toLowerCase();
+  if(/^(t|d|tag)/.test(s)) return 'd'; if(/^w/.test(s)) return 'w'; if(/^m/.test(s)) return 'm'; if(/^(j|y)/.test(s)) return 'y';
+  return '';
+}
+function parseDateCell(v){
+  if(v instanceof Date) return v.getTime();
+  if(typeof v==='number' && v>20000 && v<80000) return Math.round((v-25569)*86400000)+43200000;
+  var s = String(v).trim(), m;
+  if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) return new Date(+m[1], +m[2]-1, +m[3], 12).getTime();
+  if((m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(s))) return new Date(+m[3], +m[2]-1, +m[1], 12).getTime();
+  return 0;
+}
+/* Wert einer Tabellenzelle in einen Eintrag schreiben (für Einfügen und Import) */
+function setField(cat, e, k, v){
+  v = v==null ? '' : String(v);
+  if(k==='text'||k==='name') e[k] = v.trim().slice(0, k==='name'?120:300);
+  else if(k==='notes') e.notes = v.slice(0,20000);
+  else if(k==='done'){ e.done = parseBool(v); e.doneAt = e.done ? Date.now() : 0; }
+  else if(k==='head'){ if(secOf(cat) && parseBool(v)){ e.head = true; e.done = false; e.doneAt = 0; if('notes' in e){ e.notes = ''; e.photo = false; } } else delete e.head; }
+  else if(k==='n'){ var n = Math.round(+String(v).replace(',','.')); e.n = Math.max(1, Math.min(999, n||1)); }
+  else if(k==='unit'){ e.unit = parseUnitCell(v) || e.unit || 'w'; }
+  else if(k==='last') e.last = parseDateCell(v);
+}
+function renderTable(root, cat){
+  var f = famOf(cat), cols = tabCols(cat), rows = tabRows(cat), editable = cols.filter(function(c){ return c.k!=='photo' && c.k!=='status'; });
+  var selCount = Object.keys(tabSel).length;
+  root.append(h('div',{class:'top'},
+    h('button',{class:'iconbtn', 'aria-label':'Zurück', onclick:function(){ goBack(cat.flat ? '' : 'kat-'+cat.id); }}, ic('back')),
+    h('h1',{class:'catname', text:cat.name})
+  ));
+  var bar = h('div',{class:'tabbar'});
+  function btn(label, icon, fn, needSel){
+    var b = h('button',{class:'pill', onclick:fn}, ic(icon), label);
+    if(needSel && !selCount) b.disabled = true; bar.append(b); return b;
+  }
+  btn('Zeile', 'plus', function(){ var l = tabTargetList(cat); var arr = entriesOf(l); var after = arr.filter(function(e){ return tabSel[e.id]; }).pop() || arr[arr.length-1]; tabAddRow(cat, l, after); });
+  if(!cat.flat) btn('Neue Liste', 'plus', function(){ newListHere(cat); });
+  btn('Hoch', 'up', function(){ tabShift(cat, -1); }, true);
+  btn('Runter', 'down', function(){ tabShift(cat, 1); }, true);
+  btn('Kopieren', 'copy', function(){ transferSheet(cat, true); }, true);
+  btn('Verschieben', 'move', function(){ transferSheet(cat, false); }, true);
+  btn('Löschen', 'trash', function(){
+    var ids = tabSel;
+    withUndo(selCount+(selCount===1?' Zeile gelöscht':' Zeilen gelöscht'), function(){
+      cat.lists.forEach(function(l){ var arr = entriesOf(l).filter(function(e){ return !ids[e.id]; }); var tgt = entriesOf(l); tgt.length = 0; arr.forEach(function(e){ tgt.push(e); }); });
+      tabSel = {};
+    });
+  }, true).classList.add('danger');
+  btn('Tabelle importieren', 'load', function(){ tabImport(cat); });
+  bar.append(h('span',{class:'tabcount', text: selCount ? selCount+' markiert' : rows.length+(rows.length===1?' Zeile':' Zeilen')}));
+  root.append(bar);
+  var table = h('table',{class:'tab'});
+  var hr = h('tr',null, h('th',{class:'c-sel'}, (function(){
+    var all = h('input',{type:'checkbox', 'aria-label':'Alle markieren'}); all.checked = rows.length>0 && selCount===rows.length;
+    all.addEventListener('change', function(){ tabSel = {}; if(all.checked) rows.forEach(function(r){ tabSel[r.e.id] = true; }); render(); });
+    return all; })()));
+  cols.forEach(function(c){ hr.append(h('th',{class:c.cls, text:c.label})); });
+  table.append(h('thead',null,hr));
+  var tb = h('tbody');
+  rows.forEach(function(r, ri){
+    var e = r.e, tr = h('tr',{class:(tabSel[e.id]?'sel ':'')+(e.head?'headrow':''), 'data-id':e.id});
+    var sc = h('input',{type:'checkbox', 'aria-label':'Zeile markieren'}); sc.checked = !!tabSel[e.id];
+    sc.addEventListener('change', function(){ if(sc.checked) tabSel[e.id] = true; else delete tabSel[e.id]; render(); });
+    tr.append(h('td',{class:'c-sel'}, sc));
+    cols.forEach(function(c){
+      var td = h('td',{class:c.cls}), el = null, k = c.k;
+      if(k==='list'){
+        el = h('select',{'aria-label':'Liste'}); cat.lists.forEach(function(l){ var o = h('option',{value:l.id, text:l.name}); if(l===r.l) o.selected = true; el.append(o); });
+        el.addEventListener('change', function(){
+          var to = cat.lists.filter(function(l){ return l.id===el.value; })[0]; if(!to||to===r.l) return;
+          var a = entriesOf(r.l); a.splice(a.indexOf(e),1); entriesOf(to).push(e); commit(); tabFocusNext = {id:e.id, c:'list'}; render();
+        });
+      }else if(k==='head'){
+        el = h('input',{type:'checkbox', 'aria-label':'Ist Abschnitt'}); el.checked = !!e.head;
+        el.addEventListener('change', function(){ if(el.checked){ setField(cat,e,'head','1'); } else delete e.head; commit(); render(); });
+      }else if(k==='done'){
+        if(!e.head){ el = h('input',{type:'checkbox', 'aria-label':'Erledigt'}); el.checked = !!e.done;
+          el.addEventListener('change', function(){ e.done = el.checked; e.doneAt = e.done ? Date.now() : 0; commit(); }); }
+      }else if(k==='text' || k==='name'){
+        el = h('input',{type:'text', value:e[k]||'', maxlength:k==='name'?'120':'300', 'aria-label':c.label});
+        el.addEventListener('input', function(){ e[k] = el.value; commitSoon(); });
+      }else if(k==='notes'){
+        if(!e.head){ el = h('textarea',{rows:'1', 'aria-label':'Notizen'}); el.value = e.notes||'';
+          el.addEventListener('input', function(){ e.notes = el.value; commitSoon(); sizeTA(el); }); setTimeout(function(){ sizeTA(el); }, 0); }
+      }else if(k==='photo'){
+        td.textContent = e.photo ? 'Foto' : '';
+      }else if(k==='n' && !e.head){
+        el = h('input',{type:'number', min:'1', max:'999', value:String(e.n||1), 'aria-label':'Intervall'});
+        el.addEventListener('change', function(){ setField(cat,e,'n',el.value); el.value = String(e.n); commit(); render(); });
+      }else if(k==='unit' && !e.head){
+        el = h('select',{'aria-label':'Einheit'}); UNIT_KEYS.forEach(function(u){ var o = h('option',{value:u, text:UNITS[u][1]}); if(u===e.unit) o.selected = true; el.append(o); });
+        el.addEventListener('change', function(){ e.unit = el.value; commit(); render(); });
+      }else if(k==='last' && !e.head){
+        el = h('input',{type:'date', value:ymd(e.last), 'aria-label':'Zuletzt erledigt'});
+        el.addEventListener('change', function(){ e.last = parseYmd(el.value); commit(); render(); });
+      }else if(k==='status' && !e.head){
+        td.textContent = dueText(e);
+        if(isDue(e)) td.classList.add('due');
+      }
+      if(el){
+        el.setAttribute('data-id', e.id); el.setAttribute('data-c', k);
+        if(el.tagName==='INPUT' && el.type==='text' || el.tagName==='TEXTAREA'){
+          el.addEventListener('keydown', function(ev){ tabKey(ev, cat, r, k, el); });
+          el.addEventListener('paste', function(ev){ tabPaste(ev, cat, r, k, editable); });
+        }
+        td.append(el);
+      }
+      tr.append(td);
+    });
+    tb.append(tr);
+  });
+  table.append(tb);
+  if(!rows.length) root.append(h('div',{class:'hint'}, h('p',{text:'Noch keine Einträge. Mit „Zeile“ beginnen, oder eine Tabelle aus Excel in eine Zelle einfügen, oder „Tabelle importieren“ wählen.', style:'margin:0'})));
+  root.append(h('div',{class:'tabwrap'}, table));
+  root.append(h('p',{class:'hint2', text:'Tipp: Zellen aus Excel kopieren und in eine Zelle einfügen, die Spalten laufen dann nach rechts, die Zeilen nach unten.'}));
+  if(tabFocusNext){
+    var t = tabFocusNext; tabFocusNext = null;
+    var fe = root.querySelector('[data-id="'+t.id+'"][data-c="'+t.c+'"]');
+    if(fe){ fe.focus(); if(fe.select && fe.tagName==='INPUT' && fe.type==='text') fe.select(); }
+  }
+}
+function sizeTA(t){ t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 240)+'px'; }
+function tabKey(ev, cat, r, k, el){
+  var tr = el.closest('tr'), dir = 0;
+  if(ev.key==='Enter' && !(el.tagName==='TEXTAREA' && ev.shiftKey)){ ev.preventDefault(); dir = 1; }
+  else if(ev.key==='ArrowDown' && el.tagName==='INPUT'){ ev.preventDefault(); dir = 1; }
+  else if(ev.key==='ArrowUp' && el.tagName==='INPUT'){ ev.preventDefault(); dir = -1; }
+  if(!dir) return;
+  var sib = dir>0 ? tr.nextElementSibling : tr.previousElementSibling;
+  if(sib){ var nx = sib.querySelector('[data-c="'+k+'"]'); if(nx){ nx.focus(); if(nx.select && nx.tagName==='INPUT') nx.select(); return; } }
+  if(dir>0 && ev.key==='Enter'){ clearTimeout(saveTimer); saveTimer = 0; commit(); tabAddRow(cat, r.l, r.e, k); }
+}
+function tabPaste(ev, cat, r, k, editable){
+  var txt = (ev.clipboardData || window.clipboardData).getData('text');
+  if(!txt || !/[\t\n]/.test(txt.replace(/\r?\n$/,''))) return;
+  ev.preventDefault();
+  var grid = txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(function(line){ return line.split('\t'); });
+  var keys = editable.map(function(c){ return c.k; }), c0 = keys.indexOf(k); if(c0<0) c0 = 0;
+  var rows = tabRows(cat), ix = 0, last = r.e, addedAny = 0;
+  rows.forEach(function(x,i){ if(x.e===r.e) ix = i; });
+  grid.forEach(function(cells, gi){
+    var tgt;
+    if(ix+gi < rows.length && gi===0) tgt = rows[ix+gi];
+    else if(ix+gi < rows.length){ tgt = rows[ix+gi]; }
+    else{ var e = newEntry(cat), arr = entriesOf(r.l); arr.splice(arr.indexOf(last)+1, 0, e); tgt = {l:r.l, e:e}; addedAny++; }
+    last = tgt.e;
+    cells.forEach(function(v, ci){
+      var key = keys[c0+ci]; if(!key) return;
+      if(key==='list'){
+        var nm = String(v).trim().toLowerCase(), to = cat.lists.filter(function(l){ return l.name.toLowerCase()===nm; })[0];
+        if(to && to!==tgt.l){ var a = entriesOf(tgt.l); a.splice(a.indexOf(tgt.e),1); entriesOf(to).push(tgt.e); }
+      }else setField(cat, tgt.e, key, v);
+    });
+  });
+  commit(); render(); toast(grid.length+(grid.length===1?' Zeile eingefügt':' Zeilen eingefügt'));
+}
+function tabShift(cat, dir){
+  cat.lists.forEach(function(l){
+    var a = entriesOf(l), n = a.length, i;
+    if(dir<0){ for(i=1;i<n;i++) if(tabSel[a[i].id] && !tabSel[a[i-1].id]){ var t=a[i]; a[i]=a[i-1]; a[i-1]=t; } }
+    else{ for(i=n-2;i>=0;i--) if(tabSel[a[i].id] && !tabSel[a[i+1].id]){ var t2=a[i]; a[i]=a[i+1]; a[i+1]=t2; } }
+  });
+  commit(); render();
+}
+function newListHere(cat){
+  askText(isText(cat.type)?'Neue Gruppe':'Neue Liste','', 'Anlegen', function(name){ cat.lists.push(emptyList(cat.type, name)); commit(); render(); });
+}
+/* Kopieren und Verschieben, auch in andere Kategorien derselben Grundart */
+function compatCats(cat){ return state.categories.filter(function(c){ return famOf(c)===famOf(cat); }); }
+function transferSheet(cat, copy){
+  var rows = tabRows(cat).filter(function(r){ return tabSel[r.e.id]; });
+  if(!rows.length) return;
+  var cats = compatCats(cat), csel = h('select',{id:'trcat'}), lsel = h('select',{id:'trlist'}), nn = h('input',{type:'text', placeholder:'Name der neuen Liste', maxlength:'80', class:'edit', style:'display:none;margin-top:10px'});
+  cats.forEach(function(c){ var o = h('option',{value:c.id, text:c.name}); if(c===cat) o.selected = true; csel.append(o); });
+  function fill(){
+    var tc = findCat(csel.value); lsel.textContent = '';
+    tc.lists.forEach(function(l){ lsel.append(h('option',{value:l.id, text:l.name})); });
+    lsel.append(h('option',{value:'__new', text:'Neue Liste anlegen'}));
+    if(!tc.lists.length) lsel.value = '__new';
+    nn.style.display = lsel.value==='__new' ? '' : 'none';
+  }
+  csel.addEventListener('change', fill); lsel.addEventListener('change', function(){ nn.style.display = lsel.value==='__new' ? '' : 'none'; if(lsel.value==='__new') nn.focus(); });
+  fill();
+  var body = h('div',null, h('p',{text:rows.length+(rows.length===1?' Zeile wird ':' Zeilen werden ')+(copy?'kopiert nach:':'verschoben nach:')}),
+    h('label',{class:'lbl', text:'Kategorie'}), csel, h('label',{class:'lbl', text:'Liste'}), lsel, nn);
+  if(cats.length<2) body.querySelector('select').disabled = false;
+  sheet(copy?'Zeilen kopieren':'Zeilen verschieben', body, [
+    {label:copy?'Kopieren':'Verschieben', kind:'primary', fn:function(){
+      var tc = findCat(csel.value), tl;
+      if(lsel.value==='__new'){ var nm = nn.value.trim() || (tc.lists.length ? 'Neue Liste' : tc.name); tl = emptyList(tc.type, nm); tc.lists.push(tl); delete tc.flat; if(tc.lists.length===1 && cat.flat && tc===cat) tc.flat = true; }
+      else tl = tc.lists.filter(function(l){ return l.id===lsel.value; })[0];
+      var dropped = 0, n = 0, tsec = secOf(tc);
+      withUndo((copy?'Kopiert: ':'Verschoben: ')+rows.length, function(){
+        rows.forEach(function(r){
+          var e = r.e;
+          if(e.head && !tsec){ dropped++; if(!copy) tabRemove(r); return; }
+          var tgt = entriesOf(tl);
+          if(copy){
+            var c = JSON.parse(JSON.stringify(e)); c.id = uid(famOf(cat)==='text'?'p':'i'); if('photo' in c) c.photo = false; delete c.pv; tgt.push(c);
+          }else{
+            if(r.l===tl){ n++; return; }
+            tabRemove(r); if('photo' in e && tc.type!=='people' && e.photo){ e.photo = false; delPhoto(e.id).catch(function(){}); forgetPhotoURL(e.id); }
+            tgt.push(e);
+          }
+          n++;
+        });
+        tabSel = {};
+      });
+      if(dropped) toast(dropped+(dropped===1?' Abschnittszeile wurde ausgelassen':' Abschnittszeilen wurden ausgelassen')+', da die Zielkategorie keine Abschnitte hat.');
+    }},
+    {label:'Abbrechen', kind:'plain'}
+  ]);
+}
+function tabRemove(r){ var a = entriesOf(r.l), i = a.indexOf(r.e); if(i>=0) a.splice(i,1); }
+/* Import einer Tabelle (xlsx, xls, csv) mit Spaltenzuordnung */
+function tabImport(cat){
+  var inp = h('input',{type:'file', accept:'.xlsx,.xls,.csv,.tsv,.txt', hidden:true});
+  document.body.append(inp);
+  inp.addEventListener('change', function(){
+    var file = inp.files && inp.files[0]; inp.remove(); if(!file) return;
+    file.arrayBuffer().then(function(buf){
+      var wb; try{ wb = XLSX.read(buf,{type:'array', cellDates:true}); }catch(e){ toast('Die Datei konnte nicht gelesen werden.'); return; }
+      tabMapSheet(cat, wb, file.name.replace(/\.[^.]+$/,''));
+    }).catch(function(){ toast('Die Datei konnte nicht gelesen werden.'); });
+  });
+  inp.click();
+}
+function tabFields(cat){
+  var f = famOf(cat), a = [{k:'list', label:'Liste', re:/^(liste|gruppe|kategorie|blatt|tabellenblatt)/i}];
+  if(secOf(cat)) a.push({k:'head', label:'Abschnitt (ja oder x)', re:/abschnitt/i});
+  if(f==='check') a.push({k:'text', label:'Eintrag', req:true, re:/^(eintrag|text|titel|name|item|aufgabe|artikel)/i}, {k:'done', label:'Erledigt', re:/(erledigt|status|done|fertig|check)/i});
+  else if(f==='text') a.push({k:'name', label:'Name', req:true, re:/^(name|titel|eintrag|bezeichnung)/i}, {k:'notes', label:'Notizen', re:/(notiz|beschreib|bemerk|kommentar|text|inhalt)/i});
+  else a.push({k:'text', label:'Aufgabe', req:true, re:/^(aufgabe|eintrag|text|titel|name)/i}, {k:'n', label:'Intervall (Zahl)', re:/(intervall|alle|anzahl|turnus)/i}, {k:'unit', label:'Einheit', re:/einheit/i}, {k:'last', label:'Zuletzt erledigt', re:/(zuletzt|letzte|datum)/i});
+  return a;
+}
+function tabMapSheet(cat, wb, fname){
+  var names = wb.SheetNames.filter(function(n){ return n.toLowerCase()!==OVERVIEW.toLowerCase(); }); if(!names.length) names = wb.SheetNames;
+  var shSel = h('select',{id:'imsheet'}); names.forEach(function(n){ shSel.append(h('option',{value:n, text:n})); });
+  var hdrCk = h('input',{type:'checkbox', id:'imhdr'}); hdrCk.checked = true;
+  var mapBox = h('div'), listSel = h('select',{id:'imlist'}), info = h('p',{class:'hint2'});
+  var fields = tabFields(cat), selects = {}, rows = [];
+  function load(){
+    rows = XLSX.utils.sheet_to_json(wb.Sheets[shSel.value],{header:1, defval:'', raw:true}).filter(function(r){ return r.some(function(c){ return String(c).trim()!==''; }); });
+    var first = rows[0] || [], looksHeader = first.length && first.every(function(c){ return typeof c!=='number' && !(c instanceof Date); });
+    hdrCk.checked = !!looksHeader; build();
+  }
+  function colName(i){ var hd = hdrCk.checked && rows[0] ? String(rows[0][i]||'').trim() : ''; return 'Spalte '+(i+1)+(hd ? ' ('+hd.slice(0,30)+')' : ''); }
+  function build(){
+    mapBox.textContent = ''; var ncol = rows.reduce(function(m,r){ return Math.max(m, r.length); }, 0), used = {};
+    var hdr = hdrCk.checked && rows[0] ? rows[0].map(function(c){ return String(c).trim(); }) : [];
+    fields.forEach(function(fd, fi){
+      var s = h('select',{'aria-label':fd.label}); s.append(h('option',{value:'', text: fd.req ? '(bitte wählen)' : 'nicht verwenden'}));
+      for(var i=0;i<ncol;i++) s.append(h('option',{value:String(i), text:colName(i)}));
+      var guess = -1;
+      if(hdr.length){ for(var j=0;j<ncol;j++){ if(!used[j] && hdr[j] && fd.re.test(hdr[j])){ guess = j; break; } } }
+      else if(fd.k!=='list' && fd.k!=='head'){ var order = fields.filter(function(x){ return x.k!=='list' && x.k!=='head'; }).indexOf(fd); if(order<ncol) guess = order; }
+      if(guess<0 && fd.req && !hdr.length) guess = 0;
+      if(guess>=0){ s.value = String(guess); used[guess] = true; }
+      selects[fd.k] = s;
+      mapBox.append(h('label',{class:'lbl', text:fd.label}), s);
+    });
+    var cnt = rows.length - (hdrCk.checked?1:0);
+    info.textContent = cnt+' Zeilen gefunden.';
+  }
+  shSel.addEventListener('change', load); hdrCk.addEventListener('change', build);
+  listSel.append(h('option',{value:'__new', text:'Neue Liste „'+fname+'“'}));
+  cat.lists.forEach(function(l){ listSel.append(h('option',{value:l.id, text:l.name})); });
+  if(cat.lists.length) listSel.value = cat.lists[0].id;
+  load();
+  var body = h('div',null,
+    names.length>1 ? h('div',null, h('label',{class:'lbl', text:'Tabellenblatt'}), shSel) : null,
+    h('label',{class:'lbl chk'}, hdrCk, h('span',{text:' Erste Zeile enthält Überschriften'})),
+    h('p',{text:'Ordne die Spalten den Feldern zu.'}), mapBox,
+    h('label',{class:'lbl', text:'Ziel, wenn keine Spalte „Liste“ gewählt ist'}), listSel, info);
+  sheet('Tabelle importieren', body, [
+    {label:'Importieren', kind:'primary', fn:function(){
+      if(selects[fields.filter(function(x){ return x.req; })[0].k].value===''){ toast('Bitte eine Spalte für '+fields.filter(function(x){ return x.req; })[0].label+' wählen.'); return; }
+      var pick = {}; fields.forEach(function(fd){ var v = selects[fd.k].value; if(v!=='') pick[fd.k] = +v; });
+      var start = hdrCk.checked ? 1 : 0, n = 0, newLists = 0;
+      withUndo(function(){ return n+(n===1?' Zeile importiert':' Zeilen importiert'); }, function(){
+        var target = null;
+        function listFor(nm){
+          var l = cat.lists.filter(function(x){ return x.name.toLowerCase()===nm.toLowerCase(); })[0];
+          if(!l){ l = emptyList(cat.type, nm.slice(0,80)); cat.lists.push(l); newLists++; }
+          return l;
+        }
+        if(!('list' in pick)){
+          if(listSel.value==='__new'){ target = emptyList(cat.type, fname.slice(0,80)||cat.name); cat.lists.push(target); newLists++; }
+          else target = cat.lists.filter(function(l){ return l.id===listSel.value; })[0] || listFor(cat.name);
+        }
+        for(var i=start;i<rows.length;i++){
+          var row = rows[i], tk = fields.filter(function(x){ return x.req; })[0].k, tv = String(row[pick[tk]]==null ? '' : row[pick[tk]]).trim();
+          if(!tv) continue;
+          var l = target || listFor(String(row[pick.list]==null?'':row[pick.list]).trim() || fname || cat.name), e = newEntry(cat);
+          Object.keys(pick).forEach(function(k){ if(k==='list') return; var v = row[pick[k]]; setField(cat, e, k, v instanceof Date ? ymd(v.getTime()) : v); });
+          if(famOf(cat)==='rec' && !('last' in pick)) e.last = 0;
+          entriesOf(l).push(e); n++;
+        }
+        if(newLists && cat.flat && cat.lists.length>1) delete cat.flat;
+      });
+    }},
+    {label:'Abbrechen', kind:'plain'}
+  ]);
+}
+
+/* ---------- Änderungsverfolgung und Abgleich zwischen Geräten ---------- */
+/* Jeder Datensatz (Kategorie, Liste, Eintrag) hat eine feste Kennung. Daneben wird getrennt vom Inhalt gespeichert,
+   wann er zuletzt geändert wurde und welche Kennungen gelöscht wurden. Daraus entsteht die Sync-Datei. */
+var LS_META = 'merklisten-meta-v1', LS_DEV = 'merklisten-device';
+function loadMeta(){
+  try{ var m = JSON.parse(localStorage.getItem(LS_META)); if(m && m.rec) return {rec:m.rec, del:m.del||{}, lastSync:m.lastSync||0}; }catch(e){}
+  return {rec:{}, del:{}, lastSync:0};
+}
+function saveMeta(){ try{ localStorage.setItem(LS_META, JSON.stringify(meta)); }catch(e){} }
+function loadDevice(){
+  var d = ''; try{ d = localStorage.getItem(LS_DEV) || ''; }catch(e){}
+  if(!d){ d = uid('d'); try{ localStorage.setItem(LS_DEV, d); }catch(e){} }
+  return d;
+}
+function flatten(st){
+  var recs = {root:{id:'root', k:'r', p:'', f:{}, ord:[]}};
+  st.categories.forEach(function(c){
+    recs.root.ord.push(c.id);
+    var cr = {id:c.id, k:'c', p:'root', f:{name:c.name, color:c.color, icon:c.icon, type:c.type, sec:!!c.sec, flat:!!c.flat}, ord:[]};
+    recs[c.id] = cr;
+    c.lists.forEach(function(l){
+      cr.ord.push(l.id);
+      var lr = {id:l.id, k:'l', p:c.id, f:{name:l.name}, ord:[]}; recs[l.id] = lr;
+      (l.items||[]).forEach(function(i){
+        lr.ord.push(i.id);
+        recs[i.id] = {id:i.id, k:'i', p:l.id, f:{text:i.text, done:!!i.done, doneAt:i.doneAt||0, head:!!i.head, n:i.n||0, unit:i.unit||'', last:i.last||0}};
+      });
+      (l.people||[]).forEach(function(q){
+        lr.ord.push(q.id);
+        recs[q.id] = {id:q.id, k:'p', p:l.id, f:{name:q.name, notes:q.notes||'', photo:!!q.photo, head:!!q.head, pv:q.pv||0}};
+      });
+    });
+  });
+  return recs;
+}
+function unflatten(recs){
+  var cats = [];
+  recs.root.ord.forEach(function(cid){
+    var cr = recs[cid]; if(!cr || cr.k!=='c') return;
+    var cat = {id:cid, name:cr.f.name, color:cr.f.color, icon:cr.f.icon, type:cr.f.type, lists:[]};
+    if(cr.f.sec) cat.sec = true;
+    if(cr.f.flat) cat.flat = true;
+    cr.ord.forEach(function(lid){
+      var lr = recs[lid]; if(!lr || lr.k!=='l') return;
+      var l = {id:lid, name:lr.f.name, items:[], people:[]};
+      lr.ord.forEach(function(xid){
+        var x = recs[xid]; if(!x) return;
+        if(x.k==='i'){
+          var it = {id:xid, text:x.f.text, done:x.f.done, doneAt:x.f.doneAt};
+          if(x.f.head) it.head = true;
+          if(x.f.unit){ it.n = x.f.n; it.unit = x.f.unit; it.last = x.f.last; }
+          l.items.push(it);
+        }else if(x.k==='p'){
+          var pp = {id:xid, name:x.f.name, notes:x.f.notes, photo:x.f.photo};
+          if(x.f.head) pp.head = true;
+          if(x.f.pv) pp.pv = x.f.pv;
+          l.people.push(pp);
+        }
+      });
+      cat.lists.push(l);
+    });
+    cats.push(cat);
+  });
+  return cats;
+}
+function hashF(r){ return JSON.stringify(r.f||{})+'|'+(r.p||''); }
+function hashO(r){ return r.ord ? r.ord.join(',') : ''; }
+function trackChanges(){
+  var recs = flatten(state), now = Date.now();
+  var fresh = Object.keys(meta.rec).length===0, base = fresh ? (state.updated||1) : now;
+  Object.keys(recs).forEach(function(id){
+    var r = recs[id], m = meta.rec[id], hf = hashF(r), ho = hashO(r);
+    if(!m){ meta.rec[id] = {u:base, uo:r.ord?base:0, hf:hf, ho:ho}; }
+    else{
+      if(m.hf!==hf){ m.u = now; m.hf = hf; }
+      if(r.ord && m.ho!==ho){ m.uo = now; m.ho = ho; }
+    }
+  });
+  Object.keys(meta.rec).forEach(function(id){
+    if(!recs[id]){ meta.del[id] = now; delete meta.rec[id]; }
+  });
+  var cut = now - 180*86400000;
+  Object.keys(meta.del).forEach(function(id){ if(meta.del[id]<cut) delete meta.del[id]; });
+  saveMeta();
+}
+function mergeFlat(LR, RR, lm, rm, tie){
+  var ids = {}, out = {}, chosen = {};
+  Object.keys(LR).forEach(function(k){ ids[k]=1; }); Object.keys(RR).forEach(function(k){ ids[k]=1; });
+  Object.keys(ids).forEach(function(id){
+    var L = LR[id], R = RR[id], ml = lm.rec[id]||{u:0,uo:0}, mr = rm.rec[id]||{u:0,uo:0}, src;
+    if(L && R) src = (ml.u>mr.u || (ml.u===mr.u && tie)) ? L : R;
+    else if(L){ if(id!=='root' && (rm.del[id]||0) > ml.u) return; src = L; }
+    else{ if(id!=='root' && (lm.del[id]||0) > mr.u) return; src = R; }
+    out[id] = {id:id, k:src.k, p:src.p, f:src.f, ord:src.ord ? [] : null};
+    chosen[id] = {u:Math.max(ml.u,mr.u), uo:Math.max(ml.uo||0, mr.uo||0)};
+  });
+  var kidsOf = {};
+  Object.keys(out).forEach(function(id){ var p = out[id].p; if(p){ (kidsOf[p] = kidsOf[p]||[]).push(id); } });
+  Object.keys(out).forEach(function(id){
+    var o = out[id]; if(!o.ord) return;
+    var L = LR[id], R = RR[id], ml = lm.rec[id]||{uo:0}, mr = rm.rec[id]||{uo:0}, a = L&&L.ord, b = R&&R.ord, first, second = [];
+    if(a && b){ var useL = (ml.uo||0)>(mr.uo||0) || ((ml.uo||0)===(mr.uo||0) && tie); first = useL?a:b; second = useL?b:a; }
+    else first = a || b || [];
+    var seen = {};
+    [first, second, kidsOf[id]||[]].forEach(function(arr){
+      arr.forEach(function(k){ if(out[k] && out[k].p===id && !seen[k]){ seen[k]=1; o.ord.push(k); } });
+    });
+  });
+  return {recs:out, chosen:chosen};
+}
+function finalizeMeta(recs, chosen, dels){
+  var now = Date.now(), rec = {};
+  Object.keys(recs).forEach(function(id){
+    var r = recs[id], c = chosen[id] || {u:now, uo:now};
+    rec[id] = {u:c.u, uo:r.ord ? (c.uo||c.u) : 0, hf:hashF(r), ho:hashO(r)};
+  });
+  var del = {};
+  Object.keys(dels).forEach(function(id){ if(!recs[id] || dels[id] > rec[id].u) { if(!recs[id]) del[id] = dels[id]; } });
+  return {rec:rec, del:del};
+}
+function blobToDataURL(b){
+  return new Promise(function(res,rej){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = function(){ rej(fr.error); }; fr.readAsDataURL(b); });
+}
+function dataURLToBlob(u){
+  var m = /^data:([^;,]+);base64,(.*)$/.exec(u||''); if(!m) return null;
+  var bin = atob(m[2]), arr = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr],{type:m[1]});
+}
+async function buildSyncText(){
+  trackChanges();
+  var photos = {}, recs = flatten(state);
+  var ids = Object.keys(recs).filter(function(id){ return recs[id].k==='p' && recs[id].f.photo; });
+  for(var i=0;i<ids.length;i++){
+    try{ var b = await getPhoto(ids[i]); if(b) photos[ids[i]] = await blobToDataURL(b); }catch(e){}
+  }
+  return JSON.stringify({format:'merklisten-sync', v:1, device:deviceId, created:Date.now(), state:{categories:state.categories}, meta:{rec:meta.rec, del:meta.del}, photos:photos});
+}
+var SYNC_NAME = 'Merklisten Sync.json';
+async function syncSave(){
+  try{
+    var bytes = new TextEncoder().encode(await buildSyncText());
+    await deliverFile(SYNC_NAME, bytes, 'application/json');
+    meta.lastSync = Date.now(); saveMeta(); toast('Sync-Datei gespeichert');
+  }catch(e){ if(e && e.code==='declined') return; toast('Die Sync-Datei konnte nicht gespeichert werden.'); }
+}
+async function syncShare(){
+  try{
+    var bytes = new TextEncoder().encode(await buildSyncText());
+    var file = new File([bytes], SYNC_NAME, {type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:'Merklisten Sync'}); meta.lastSync = Date.now(); saveMeta(); return; }
+      catch(e){ if(e && e.name==='AbortError') return; }
+    }
+    await deliverFile(SYNC_NAME, bytes, 'application/json'); meta.lastSync = Date.now(); saveMeta(); toast('Sync-Datei gespeichert');
+  }catch(e){ if(e && e.code==='declined') return; toast('Die Sync-Datei konnte nicht erstellt werden.'); }
+}
+function syncSheet(){
+  var body = h('div',null,
+    h('p',{text:'So gleichst du zwei Geräte ab. Auf dem ersten Gerät erzeugst du eine Sync-Datei und legst sie in einen Cloud-Ordner oder schickst sie dir. Auf dem zweiten Gerät wählst du „Mit Sync-Datei abgleichen“. Danach erzeugst du dort wieder eine Sync-Datei und gleichst das erste Gerät damit ab.'}),
+    h('p',{text:'Änderungen beider Geräte werden Eintrag für Eintrag zusammengeführt, bei Widersprüchen gilt die jüngere Änderung. Fotos sind in der Sync-Datei enthalten.'}),
+    h('p',{text: meta.lastSync ? 'Zuletzt erzeugt oder abgeglichen: '+fmtDate(meta.lastSync) : 'Noch nicht abgeglichen.'}));
+  sheet('Zwischen Geräten abgleichen', body, [
+    {label:'Sync-Datei speichern', icon:'save', kind:'primary', fn:syncSave},
+    {label:'Sync-Datei teilen', icon:'share', fn:syncShare},
+    {label:'Mit Sync-Datei abgleichen', icon:'load', fn:function(){ document.getElementById('syncfile').click(); }},
+    {label:'Schließen', kind:'plain'}
+  ]);
+}
+function readSyncFile(text){
+  var d = JSON.parse(text);
+  if(!d || d.format!=='merklisten-sync' || !d.state || !Array.isArray(d.state.categories)) throw new Error('format');
+  if((d.v||1)>1) throw new Error('version');
+  return {device:String(d.device||''), created:+d.created||0, state:sanitize({v:2, updated:1, categories:d.state.categories}), meta:{rec:(d.meta&&d.meta.rec)||{}, del:(d.meta&&d.meta.del)||{}}, photos:d.photos||{}};
+}
+async function writePhotosFrom(remote, ids){
+  for(var i=0;i<ids.length;i++){
+    var b = dataURLToBlob(remote.photos[ids[i]]);
+    if(b){ try{ await putPhoto(ids[i], b); forgetPhotoURL(ids[i]); }catch(e){} }
+  }
+}
+function syncReplace(remote){
+  var oldRecs = flatten(state);
+  state = {v:2, updated:Date.now(), lastExport:state.lastExport||0, hint:false, categories:remote.state.categories};
+  var recs = flatten(state);
+  var fm = finalizeMeta(recs, remote.meta.rec, remote.meta.del);
+  Object.keys(remote.meta.del).forEach(function(id){ if(!recs[id]) fm.del[id] = remote.meta.del[id]; });
+  meta.rec = fm.rec; meta.del = fm.del; meta.lastSync = Date.now();
+  var want = Object.keys(recs).filter(function(id){ return recs[id].k==='p' && recs[id].f.photo; });
+  Object.keys(oldRecs).forEach(function(id){ if(oldRecs[id].k==='p' && oldRecs[id].f.photo && want.indexOf(id)<0){ delPhoto(id).catch(function(){}); forgetPhotoURL(id); } });
+  saveLocal(); saveMeta();
+  return want;
+}
+function syncMerge(remote){
+  trackChanges();
+  var LR = flatten(state), RR = flatten(remote.state), tie = deviceId > remote.device;
+  var m = mergeFlat(LR, RR, meta, remote.meta, tie);
+  var cats = unflatten(m.recs);
+  var next = sanitize({v:2, updated:Date.now(), lastExport:state.lastExport||0, hint:false, categories:cats});
+  var final = flatten(next), stats = {added:0, changed:0, removed:0};
+  Object.keys(final).forEach(function(id){ if(id==='root') return; if(!LR[id]) stats.added++; else if(hashF(LR[id])!==hashF(final[id])) stats.changed++; });
+  Object.keys(LR).forEach(function(id){ if(id!=='root' && !final[id]) stats.removed++; });
+  var dels = {};
+  [meta.del, remote.meta.del].forEach(function(src){ Object.keys(src).forEach(function(id){ dels[id] = Math.max(dels[id]||0, src[id]); }); });
+  var fm = finalizeMeta(final, m.chosen, dels);
+  var needPhotos = [];
+  Object.keys(final).forEach(function(id){
+    var f = final[id]; if(f.k!=='p') return;
+    var l = LR[id];
+    if(f.f.photo && (!l || !l.f.photo || l.f.pv!==f.f.pv) && remote.photos[id]) needPhotos.push(id);
+    if(!f.f.photo && l && l.f.photo){ delPhoto(id).catch(function(){}); forgetPhotoURL(id); }
+  });
+  state = next; meta.rec = fm.rec; meta.del = fm.del; meta.lastSync = Date.now();
+  saveLocal(); saveMeta();
+  return {stats:stats, photos:needPhotos};
+}
+function syncChosen(ev){
+  var f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var remote;
+    try{ remote = readSyncFile(rd.result); }catch(e){ toast('Das ist keine gültige Sync-Datei.'); return; }
+    var nCat = remote.state.categories.length, when = remote.created ? ' vom '+fmtDate(remote.created) : '';
+    var untouched = !state.updated;
+    function done(txt, ids){
+      render();
+      writePhotosFrom(remote, ids).then(function(){ render(); });
+      toast(txt);
+    }
+    if(untouched){
+      sheet('Daten übernehmen', h('p',{text:'Dieses Gerät hat noch keine eigenen Daten. Die Daten aus der Sync-Datei'+when+' ('+nCat+(nCat===1?' Kategorie':' Kategorien')+') werden übernommen.'}), [
+        {label:'Übernehmen', kind:'primary', fn:function(){ var ids = syncReplace(remote); commit(); done('Daten übernommen', ids); }},
+        {label:'Abbrechen', kind:'plain'}
+      ]);
+      return;
+    }
+    sheet('Mit Sync-Datei abgleichen', h('p',{text:'Die Datei'+when+' enthält '+nCat+(nCat===1?' Kategorie':' Kategorien')+'. Abgleichen führt sie mit deinen Daten zusammen. Beim ersten Verbinden eines neuen Geräts wähle besser „Alles ersetzen“, sonst können Beispiel-Kategorien doppelt auftauchen.'}), [
+      {label:'Abgleichen', kind:'primary', fn:function(){
+        var res;
+        withUndo(function(){
+          var s = res.stats, parts = [];
+          if(s.added) parts.push(s.added+' neu'); if(s.changed) parts.push(s.changed+' geändert'); if(s.removed) parts.push(s.removed+' gelöscht');
+          return 'Abgleich fertig'+(parts.length ? ': '+parts.join(', ') : ', nichts zu ändern');
+        }, function(){ res = syncMerge(remote); });
+        writePhotosFrom(remote, res.photos).then(function(){ render(); });
+      }},
+      {label:'Alles ersetzen', kind:'danger', fn:function(){
+        var ids;
+        withUndo('Alles durch die Sync-Datei ersetzt', function(){ ids = syncReplace(remote); });
+        writePhotosFrom(remote, ids).then(function(){ render(); });
+      }},
+      {label:'Abbrechen', kind:'plain'}
+    ]);
+  };
+  rd.readAsText(f);
+}
+
+meta = loadMeta(); deviceId = loadDevice(); trackChanges();
+
 /* ---------- Sichern und Wiederherstellen (Excel) ---------- */
 var OVERVIEW = 'Übersicht';
 function openBackup(){
@@ -1185,6 +1866,7 @@ function openBackup(){
   sheet('Sichern und wiederherstellen', body, [
     {label:'Als Excel sichern', icon:'save', kind:'primary', fn:exportXlsx},
     {label:'Aus Excel wiederherstellen', icon:'load', fn:function(){ document.getElementById('file').click(); }},
+    {label:'Zwischen Geräten abgleichen', icon:'move', fn:syncSheet},
     {label:'Schließen', kind:'plain'}
   ]);
 }
@@ -1196,15 +1878,16 @@ function sheetName(name, used){
 }
 var XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 function buildXlsx(cats){
-  var wb = XLSX.utils.book_new(), used = {}, ov = [['Kategorie','Farbe','Symbol','Liste','Tabellenblatt','Typ']], sheets = [];
+  var wb = XLSX.utils.book_new(), used = {}, ov = [['Kategorie','Farbe','Symbol','Liste','Tabellenblatt','Typ','Gliederung']], sheets = [];
   used[OVERVIEW.toLowerCase()] = true;
   cats.forEach(function(c){
     var typ = c.type==='people' ? 'beschreibung-foto' : (c.type==='notes' ? 'beschreibung' : (c.type==='sections' ? 'checkliste-abschnitte' : (c.type==='recurring' ? 'intervall' : 'checkliste')));
     if(isText(c.type) && c.sec) typ += '-abschnitte';
-    if(!c.lists.length) ov.push([c.name, c.color, c.icon, '', '', typ]);
+    var gl = c.flat ? 'direkt' : '';
+    if(!c.lists.length) ov.push([c.name, c.color, c.icon, '', '', typ, gl]);
     c.lists.forEach(function(l){
       var sn = sheetName(l.name, used);
-      ov.push([c.name, c.color, c.icon, l.name, sn, typ]);
+      ov.push([c.name, c.color, c.icon, l.name, sn, typ, gl]);
       var rows = c.type==='recurring'
         ? [['Aufgabe','Intervall','Einheit','Zuletzt erledigt']].concat(l.items.map(function(i){ return [i.text, i.n, UNITS[i.unit][1], ymd(i.last)]; }))
         : isText(c.type)
@@ -1214,7 +1897,7 @@ function buildXlsx(cats){
     });
   });
   var wsO = XLSX.utils.aoa_to_sheet(ov);
-  wsO['!cols'] = [{wch:20},{wch:10},{wch:10},{wch:32},{wch:30},{wch:18}];
+  wsO['!cols'] = [{wch:20},{wch:10},{wch:10},{wch:32},{wch:30},{wch:22},{wch:12}];
   XLSX.utils.book_append_sheet(wb, wsO, OVERVIEW);
   sheets.forEach(function(s){
     var ws = XLSX.utils.aoa_to_sheet(s.rows); ws['!cols'] = s.rec ? [{wch:40},{wch:10},{wch:10},{wch:16}] : (s.people ? [{wch:32},{wch:90}] : [{wch:44},{wch:12}]);
@@ -1222,11 +1905,11 @@ function buildXlsx(cats){
   });
   return XLSX.write(wb,{bookType:'xlsx', type:'array'});
 }
-async function deliverFile(fname, buf){
+async function deliverFile(fname, buf, mime){
   var dl = null;
   try{ dl = (window.claude && claude.use) ? await claude.use('downloads') : null; }catch(e){}
   if(dl){ await dl.save({filename:fname, data:buf}); return; }
-  var url = URL.createObjectURL(new Blob([buf],{type:XLSX_MIME}));
+  var url = URL.createObjectURL(new Blob([buf],{type:mime||XLSX_MIME}));
   var a = document.createElement('a'); a.href=url; a.download=fname; document.body.append(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); },10000);
 }
@@ -1323,16 +2006,17 @@ function runSearch(q){
   state.categories.forEach(function(c){
     var people = isText(c.type);
     c.lists.forEach(function(l){
-      if(fold(l.name).indexOf(q)>=0) res.push({title:l.name, sub:c.name+' · '+(people?'Gruppe':'Liste'), hash:'liste-'+l.id, color:c.color});
+      if(!c.flat && fold(l.name).indexOf(q)>=0) res.push({title:l.name, sub:c.name+' · '+(people?'Gruppe':'Liste'), hash:'liste-'+l.id, color:c.color});
+      var where = c.flat ? c.name : c.name+' › '+l.name;
       if(people){
         l.people.forEach(function(p){
           if(p.head) return;
           var inName = fold(p.name).indexOf(q)>=0, sn = snippet(p.notes, q);
-          if(inName || sn) res.push({title:p.name, snip:inName&&!sn ? firstLine(p.notes) : sn, sub:c.name+' › '+l.name, hash:'person-'+p.id, color:c.color, person:c.type==='people'?p:null});
+          if(inName || sn) res.push({title:p.name, snip:inName&&!sn ? firstLine(p.notes) : sn, sub:where, hash:'person-'+p.id, color:c.color, person:c.type==='people'?p:null});
         });
       }else{
         l.items.forEach(function(i){
-          if(fold(i.text).indexOf(q)>=0) res.push({title:i.text, done:i.done, sub:c.name+' › '+l.name, hash:'liste-'+l.id, color:c.color});
+          if(fold(i.text).indexOf(q)>=0) res.push({title:i.text, done:i.done, sub:where, hash:'liste-'+l.id, color:c.color});
         });
       }
     });
@@ -1370,6 +2054,7 @@ function renderSearch(root){
   paint();
   if(!searchQ) setTimeout(function(){ inp.focus(); },30);
 }
+document.getElementById('syncfile').addEventListener('change', syncChosen);
 document.getElementById('file').addEventListener('change', function(ev){
   var f = ev.target.files && ev.target.files[0]; ev.target.value='';
   if(!f) return;
@@ -1396,7 +2081,7 @@ document.getElementById('file').addEventListener('change', function(ev){
 function mergeCategories(cats){
   cats.forEach(function(c){
     var ex = state.categories.filter(function(x){ return x.name.toLowerCase()===c.name.toLowerCase(); })[0];
-    if(ex && ex.type===c.type && !!ex.sec===!!c.sec) c.lists.forEach(function(l){ ex.lists.push(l); });
+    if(ex && ex.type===c.type && !!ex.sec===!!c.sec){ if(c.lists.length) delete ex.flat; c.lists.forEach(function(l){ ex.lists.push(l); }); }
     else{ if(ex) c.name = c.name+' (Import)'; state.categories.push(c); }
   });
 }
@@ -1462,6 +2147,7 @@ function parseWorkbook(buf){
       var type = /^(intervall|wiederkehrend)$/.test(tb) ? 'recurring' : /^(personen|people|beschreibung-foto|foto)$/.test(tb) ? 'people' : (/^(beschreibung|notizen|notes)$/.test(tb) ? 'notes' : (hasSec ? 'sections' : 'checklist'));
       var c = getCat(cn, String(r[1]).trim().toLowerCase(), String(r[2]).trim().toLowerCase(), type);
       if(isText(c.type) && hasSec) c.sec = true;
+      if(/^direkt$/i.test(String(r[6]==null?'':r[6]).trim())) c.flat = true;
       var ln = String(r[3]==null?'':r[3]).trim(); if(!ln) return;
       var sn = String(r[4]==null?'':r[4]).trim() || ln;
       var rr = sheetRows[sn.toLowerCase()] || [];
@@ -1478,6 +2164,9 @@ function parseWorkbook(buf){
       if(rest.indexOf(name.toLowerCase())>=0) imp.lists.push({id:uid('l'), name:name.slice(0,80), items:toItems(sheetRows[name.toLowerCase()])});
     });
   }
+  cats.forEach(function(c){
+    if(c.flat){ if(!c.lists.length) c.lists.push(emptyList(c.type, c.name)); else if(c.lists.length>1) delete c.flat; }
+  });
   return cats;
 }
 
@@ -1489,11 +2178,19 @@ function render(){
   var loc = view.type==='list' ? locate(view.id) : null;
   var pl = view.type==='person' ? locatePerson(view.id) : null;
   var cat = view.type==='cat' ? findCat(view.id) : null;
-  if(view.type==='search'){ applyTheme(null); renderSearch(root); }
+  var tcat = view.type==='table' ? findCat(view.id) : null;
+  root.classList.toggle('wide', !!tcat);
+  if(tcat){ applyTheme(tcat.color); renderTable(root, tcat); }
+  else if(view.type==='search'){ applyTheme(null); renderSearch(root); }
   else if(pl){ applyTheme(pl.cat.color); renderPerson(root, pl); }
   else if(loc){ applyTheme(loc.cat.color); if(isText(loc.cat.type)) renderGroup(root, loc); else renderList(root, loc); }
-  else if(cat){ applyTheme(cat.color); renderCat(root, cat); }
+  else if(cat){
+    applyTheme(cat.color);
+    if(cat.flat && cat.lists[0]){ var fl = {cat:cat, list:cat.lists[0], flat:true}; if(isText(cat.type)) renderGroup(root, fl); else renderList(root, fl); }
+    else renderCat(root, cat);
+  }
   else { view = {type:'home'}; applyTheme(null); renderHome(root); }
+  root.classList.toggle('home', view.type==='home');
   window.scrollTo(0,y);
 }
 
